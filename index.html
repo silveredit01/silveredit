@@ -319,10 +319,23 @@ dialog input,dialog select,.lab input{background:#000;color:#f0f9ff;border:1px s
 .tab-btn.on{color:#00b8ff!important}
 header h1{padding-inline-end:40px;font-size:21px!important}nav .tab-btn{font-size:11px!important}
 #tab-en .lab>p,#tab-de .lab>p,#goalbox>p{display:block!important;text-align:center}
-html[data-theme=violet]{filter:hue-rotate(60deg)}html[data-theme=green]{filter:hue-rotate(-55deg)}
-html[data-theme=light]{filter:invert(.93) hue-rotate(180deg);background:#000}
+
+
 </style>
-</head>
+<style>html[data-theme=violet]{--bg-void:#10091b;--bg-deep:#170e24;--bg-panel:rgba(24,13,37,.96);--border-blue:#633d85;--border-blue-bright:#c084fc;--blue-core:#a855f7;--blue-highlight:#c084fc;--blue-ice:#e9d5ff;--text-main:#faf5ff;--text-dim:#c4a6df}
+html[data-theme=green]{--bg-void:#04130f;--bg-deep:#071c15;--bg-panel:rgba(7,28,20,.96);--border-blue:#246b50;--border-blue-bright:#34d399;--blue-core:#10b981;--blue-highlight:#34d399;--blue-ice:#a7f3d0;--text-main:#ecfdf5;--text-dim:#88bea7}
+html[data-theme=light]{--bg-void:#e8f2fb;--bg-deep:#f1f7fd;--bg-panel:rgba(255,255,255,.97);--border-blue:#9cbdd7;--border-blue-bright:#0876b6;--blue-core:#0876b6;--blue-highlight:#0876b6;--blue-ice:#164e76;--text-main:#102c43;--text-dim:#42647e;color-scheme:light}
+body{background-color:var(--bg-void)}
+#profile-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;overflow:hidden;border:1px solid var(--border-blue-bright);background:var(--bg-panel);cursor:pointer}
+#profile-btn img{width:100%;height:100%;object-fit:cover}
+dialog{background:var(--bg-panel);color:var(--text-main);border-color:var(--border-blue-bright);overflow:auto}
+dialog input,dialog select{background:var(--bg-deep);color:var(--text-main);border-color:var(--border-blue)}
+dialog button{cursor:pointer;color:var(--text-main);border-color:var(--border-blue)}
+dialog h3{font-size:22px;margin:0 0 14px}dialog h4{font-size:16px}
+html[data-theme=light] .text-slate-400,html[data-theme=light] .text-sky-300,html[data-theme=light] .text-sky-400{color:#164e76!important}
+html[data-theme=light] nav{background:#f1f7fd}
+html[data-theme=light] .glow-text{ text-shadow:none }
+@media(prefers-reduced-motion:reduce){#profile-btn{transition:none}}</style></head>
 <body class="pb-16">
 <div id="splash" aria-hidden="true"><div class="gate"></div><div class="gate"></div><i style="left:8%;animation-delay:0.2s"></i><i style="left:22%;animation-delay:0.6s"></i><i style="left:37%;animation-delay:0.1s"></i><i style="left:63%;animation-delay:0.4s"></i><i style="left:78%;animation-delay:0s"></i><i style="left:91%;animation-delay:0.7s"></i><svg class="am" viewBox="40 44 432 410" aria-hidden="true" fill="#00B8FF"><path d="M256 64 L256 144 L126 394 L162 394 L190 342 C202 356 220 368 242 374 L242 394 L200 394 L178 434 L62 434 Z"/><path d="M256 64 L256 144 L386 394 L350 394 L322 342 C310 356 292 368 270 374 L270 394 L312 394 L334 434 L450 434 Z"/><path d="M204 252 A64 64 0 1 0 308 252 A53 53 0 1 1 204 252 Z"/><path d="M256 218 Q262 246 288 252 Q262 258 256 286 Q250 258 224 252 Q250 246 256 218 Z"/></svg><b>ARIZEL</b><span>Monarch System awakened</span></div>
 <script>document.getElementById('splash').onclick = e => e.currentTarget.remove();</script>
@@ -1886,7 +1899,7 @@ function translate() {
     if (!Object.hasOwn(T, key)) continue;
     source.set(n, key); n.nodeValue = i === undefined ? key : T[key][i];
   }
-  document.documentElement.dir = P().lang === 'ar' ? 'rtl' : 'ltr';
+  document.documentElement.lang = P().lang || 'en'; document.documentElement.dir = P().lang === 'ar' ? 'rtl' : 'ltr';
 }
 // profile
 const dlg = el('dialog'), open = btn('', () => { build(); translate(); dlg.showModal(); });
@@ -1895,6 +1908,28 @@ const field = (label, node) => { const l = el('label'); l.append(el('span', labe
 const select = (key, opts) => { const s = el('select'); opts.forEach(([v,t]) => s.append(el('option', t, { value: v }))); s.value = P()[key]; s.onchange = () => { P()[key] = s.value; save(); build(); translate(); }; return s; };
 const text = (value, max, change) => el('input', '', { value, maxLength: max, onchange: e => change(e.target.value.trim()) });
 const row = (...n) => { const d = el('div', '', { className: 'row' }); d.append(...n); return d; };
+function photoInput() {
+  const wrap = el('div');
+  const input = el('input', '', { type: 'file', accept: 'image/*' });
+  input.style.maxWidth = '180px';
+  const status = el('small');
+  input.onchange = async () => {
+    const file = input.files[0]; if (!file) return;
+    if (file.size > 8 * 1024 * 1024) { status.textContent = 'Choose an image under 8 MB.'; return; }
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image(); img.src = url; await img.decode();
+      const canvas = document.createElement('canvas'); canvas.width = canvas.height = 160;
+      const side = Math.min(img.naturalWidth, img.naturalHeight);
+      if (!side) throw new Error('Invalid image');
+      canvas.getContext('2d').drawImage(img, (img.naturalWidth-side)/2, (img.naturalHeight-side)/2, side, side, 0, 0, 160, 160);
+      P().photo = canvas.toDataURL('image/webp', 0.8); save(); status.textContent = 'Photo saved';
+    } catch { status.textContent = 'Could not read this image.'; }
+    finally { URL.revokeObjectURL(url); }
+  };
+  wrap.append(input, btn('Remove', () => { delete P().photo; save(); input.value = ''; status.textContent = 'Photo removed'; }), status);
+  return wrap;
+}
 function build() {
   const p = P();
   const tasks = state.quests.map(q => row(text(q.title, 80, v => { if (v) { q.title = v; state.customTasks = true; save(); } }), btn('✕', () => { state.quests = state.quests.filter(x => x !== q); state.customTasks = true; save(); build(); translate(); })));
@@ -1902,14 +1937,14 @@ function build() {
   const adder = (hint, add) => { const i = el('input', '', { placeholder: hint, maxLength: 80 }); return row(i, btn('Add', () => { const v = i.value.trim(); if (!v) return; add(v); save(); build(); translate(); })); };
   const targets = ['Push-ups','Sit-ups','Squats','Run km'].map((n, i) => field(n, el('input', '', { type: 'number', min: 0, max: 500, placeholder: 'auto', value: p.t[i] || '', onchange: e => { p.t[i] = Math.max(0, Math.min(500, +e.target.value || 0)); setTargets(); save(); } })));
   dlg.replaceChildren(el('h3', 'Settings'), field('Name', text(p.name, 30, v => { p.name = v; save(); })), field('Avatar', select('avatar', ['⚔️','🛡️','🐺','🔥','🌙'].map(a => [a,a]))),
-    field('Language', select('lang', [['en','English'],['fr','Français'],['ar','العربية']])), field('Theme', select('theme', [['arizel','Arizel'],['violet','Violet'],['green','Emerald'],['light','Light']])),
+    field('Profile photo', photoInput()), field('Language', select('lang', [['en','English'],['fr','Français'],['ar','العربية']])), field('Theme', select('theme', [['arizel','Arizel'],['violet','Violet'],['green','Emerald'],['light','Light']])),
     el('h4', 'My tasks'), ...tasks, adder('New task', v => { state.quests.push({ id: 'u' + Date.now(), title: v, cat: 'CUSTOM', xp: 40, gold: 25, stat: 'int', statGain: 1 }); state.customTasks = true; }),
     el('h4', 'My goals'), ...goals, adder('New goal', v => p.goals.push(v)), el('h4', 'Training targets'), ...targets, btn('Close', () => dlg.close()));
 }
 const goalTab = $('#tab-' + all('.tab-btn').find(b => b.textContent.trim() === 'Goals').dataset.tab), goalBox = el("div", "", { className: "lab", id: "goalbox" }); goalTab.prepend(goalBox);
 function paint() {
   const p = P(); if (!Array.isArray(p.goals)) p.goals = []; if (!Array.isArray(p.t)) p.t = [];
-  document.documentElement.dataset.theme = p.theme; open.textContent = p.avatar;
+  document.documentElement.dataset.theme = p.theme; open.replaceChildren(p.photo ? el('img', '', { src: p.photo, alt: '' }) : document.createTextNode(p.avatar || '⚔️'));
   $('header h1').textContent = p.name || 'MONARCH SYSTEM';
   goalBox.replaceChildren(el('h3', 'My goals'), ...(p.goals.length ? p.goals.map(g => el('p', '◆ ' + g)) : [el('p', 'Add goals from your profile.')]));
   homes.forEach(h => h()); translate();
