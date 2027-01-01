@@ -334,6 +334,23 @@ dialog.system-ui::backdrop{background:#020916c9;backdrop-filter:blur(4px)}
 @keyframes system-ui-enter{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){dialog.system-ui{animation:none}}
 @media(max-width:480px){dialog.system-ui{padding:15px}}
+</style><style id="system-effects-style">header.sys-panel h1{padding-right:100px}#system-bell{position:absolute;top:12px;right:66px;width:40px;height:40px;display:grid;place-items:center;border:1px solid #398cb7;background:#09243c;color:#bfeaff;border-radius:50%;cursor:pointer;z-index:2}
+#system-bell svg{width:21px;height:21px}
+.system-quest-wrap{display:flex;align-items:stretch;gap:6px;position:relative;transform-origin:center}
+.system-quest-wrap>button:first-child{flex:1;min-width:0}
+.system-delete{border:1px solid #934b66;background:#2c1020;color:#ffb4ca;border-radius:8px;padding:0 12px;cursor:pointer}
+.system-delete:hover{background:#522039}
+.system-fx-layer{position:fixed;inset:0;pointer-events:none;z-index:10000;overflow:hidden}
+.system-fx-particle{position:absolute;left:0;top:0;width:7px;height:7px;border-radius:2px;background:var(--fx-color);box-shadow:0 0 10px var(--fx-color)}
+.system-fx-label{position:absolute;left:0;top:0;color:var(--fx-color);font:700 15px ui-monospace,monospace;text-shadow:0 0 10px var(--fx-color);white-space:nowrap}
+.system-fx-ring{position:absolute;left:0;top:0;width:36px;height:36px;border:2px solid var(--fx-color);border-radius:50%;box-shadow:0 0 18px var(--fx-color)}
+.system-quest-enter{animation:system-quest-enter .48s cubic-bezier(.2,1.5,.45,1) both}
+.system-quest-exit{animation:system-quest-exit .36s ease-in both;pointer-events:none}
+@keyframes system-quest-enter{from{opacity:0;transform:translateY(14px) scale(.96);filter:brightness(1.8)}to{opacity:1;transform:none;filter:none}}
+@keyframes system-quest-exit{0%{transform:scale(1)}30%{transform:scale(1.025);filter:brightness(1.7)}100%{opacity:0;transform:translateX(28px) scale(.9);filter:blur(3px)}}
+.system-notify-settings label{display:flex;align-items:center;gap:10px;margin:14px 0}
+.system-notify-settings input[type=checkbox]{accent-color:#38bdf8}
+@media(prefers-reduced-motion:reduce){.system-quest-enter,.system-quest-exit{animation:none}.system-fx-layer{display:none}}
 </style></head>
 <body class="pb-16">
 <div id="splash" aria-hidden="true"><div class="gate"></div><div class="gate"></div><i style="left:8%;animation-delay:0.2s"></i><i style="left:22%;animation-delay:0.6s"></i><i style="left:37%;animation-delay:0.1s"></i><i style="left:63%;animation-delay:0.4s"></i><i style="left:78%;animation-delay:0s"></i><i style="left:91%;animation-delay:0.7s"></i><svg class="am" viewBox="40 44 432 410" aria-hidden="true" fill="#00B8FF"><path d="M256 64 L256 144 L126 394 L162 394 L190 342 C202 356 220 368 242 374 L242 394 L200 394 L178 434 L62 434 Z"/><path d="M256 64 L256 144 L386 394 L350 394 L322 342 C310 356 292 368 270 374 L270 394 L312 394 L334 434 L450 434 Z"/><path d="M204 252 A64 64 0 1 0 308 252 A53 53 0 1 1 204 252 Z"/><path d="M256 218 Q262 246 288 252 Q262 258 256 286 Q250 258 224 252 Q250 246 256 218 Z"/></svg><b>ARIZEL</b><span>Monarch System awakened</span></div>
@@ -1242,11 +1259,11 @@ dialog.system-ui::backdrop{background:#020916c9;backdrop-filter:blur(4px)}
             saveState();
             renderQuests();
           } else {
-            state.completedQuests[q.id] = true;
+            state.completedQuests[q.id] = true; window.systemEffects?.action('complete', q.title, row);
             if (once('q'+q.id)) addRewards(q.xp, q.gold || 20, q.stat, q.statGain || 1, 'Quest Clear'); else { saveState(); renderQuests(); }
           }
         });
-        list.appendChild(row);
+        list.appendChild(window.systemEffects ? systemEffects.quest(row, q) : row);
       });
 
       renderMissionBriefing();
@@ -1553,7 +1570,7 @@ dialog.system-ui::backdrop{background:#020916c9;backdrop-filter:blur(4px)}
             showToast('Not enough Gold — complete more quests!');
             return;
           }
-          state.gold -= item.cost;
+          window.systemEffects?.action('buy', item.name, btn); state.gold -= item.cost;
           state.ownedCount[id] = (state.ownedCount[id] || 0) + 1;
           if (id === 'r4') state.restPass++;
           saveState();
@@ -2000,6 +2017,144 @@ summary{cursor:pointer;font-weight:600;padding:4px 0}details.lab h3{display:none
     taskPopup(e.detail);
   });
   paint();
+})();
+</script><script id="system-effects-script">(() => {
+  const el = (tag, text, cls) => {
+    const n = document.createElement(tag);
+    if (text != null) n.textContent = text;
+    if (cls) n.className = cls;
+    return n;
+  };
+  const prefs = () => state.effectsPrefs ||= { alerts: false, reminders: false, time: '20:00' };
+  const save = () => saveState();
+  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const layer = el('div', null, 'system-fx-layer');
+  layer.setAttribute('aria-hidden', 'true'); document.body.append(layer);
+  function burst(kind, target) {
+    if (reduce() || !Element.prototype.animate) return;
+    const r = target?.getBoundingClientRect();
+    const x = r ? r.left + r.width / 2 : innerWidth / 2;
+    const y = r ? r.top + r.height / 2 : innerHeight * .38;
+    const color = { complete: '#58e5ff', add: '#55caff', remove: '#ff729e', buy: '#ffd36a' }[kind] || '#58e5ff';
+    const add = (cls, text) => {
+      const n = el('span', text, cls); n.style.setProperty('--fx-color', color); layer.append(n); return n;
+    };
+    const animate = (n, frames, options) => {
+      const a = n.animate(frames, options); a.onfinish = () => n.remove(); a.oncancel = () => n.remove();
+    };
+    const ring = add('system-fx-ring');
+    animate(ring, [
+      { transform: `translate(${x-18}px,${y-18}px) scale(.35)`, opacity: .9 },
+      { transform: `translate(${x-18}px,${y-18}px) scale(4)`, opacity: 0 }
+    ], { duration: 620, easing: 'ease-out' });
+    const count = kind === 'buy' ? 28 : 18;
+    for (let i = 0; i < count; i++) {
+      const n = add('system-fx-particle');
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 75 + Math.random() * 135;
+      const vx = Math.cos(angle) * speed, vy = Math.sin(angle) * speed - 55;
+      const frames = [];
+      for (let j = 0; j <= 8; j++) {
+        const t = j / 8, drag = 1 - Math.exp(-2*t);
+        frames.push({
+          transform: `translate(${x + vx * drag}px,${y + vy * drag + 135*t*t}px) rotate(${t*360}deg) scale(${1-t*.8})`,
+          opacity: 1-t
+        });
+      }
+      animate(n, frames, { duration: 650 + Math.random()*350, easing: 'linear' });
+    }
+    const label = add('system-fx-label', { complete: 'QUEST CLEAR', add: 'QUEST ADDED', remove: 'REMOVED', buy: 'PURCHASED' }[kind]);
+    animate(label, [
+      { transform: `translate(${x}px,${y}px) scale(.7)`, opacity: 0 },
+      { transform: `translate(${x}px,${y-25}px) scale(1.08)`, opacity: 1, offset: .2 },
+      { transform: `translate(${x}px,${y-75}px) scale(1)`, opacity: 0 }
+    ], { duration: 850, easing: 'ease-out' });
+  }
+  function notify(title, body) {
+    if (!prefs().alerts) return;
+    if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
+      try { new Notification(title, { body }); return; } catch {}
+    }
+    showToast(title + (body ? ' · ' + body : ''));
+  }
+  window.systemEffects = {
+    quest(row, q) {
+      if (q.cat !== 'CUSTOM') return row;
+      const wrap = el('div', null, 'system-quest-wrap'); wrap.append(row);
+      const del = el('button', '×', 'system-delete'); del.type = 'button';
+      del.setAttribute('aria-label', 'Remove ' + q.title);
+      del.onclick = () => {
+        if (wrap.dataset.removing) return;
+        if (!confirm('Remove this task?')) return;
+        wrap.dataset.removing = '1'; burst('remove', wrap);
+        wrap.classList.add('system-quest-exit');
+        setTimeout(() => {
+          state.quests = state.quests.filter(x => x.id !== q.id);
+          delete state.completedQuests[q.id];
+          save(); renderQuests(); notify('Task removed', q.title);
+        }, reduce() ? 0 : 360);
+      };
+      wrap.append(del); return wrap;
+    },
+    action(kind, title, target) {
+      burst(kind, target);
+      notify({ complete: 'Quest cleared', add: 'Task added', remove: 'Task removed', buy: 'Purchase complete' }[kind], title);
+    }
+  };
+  document.addEventListener('system-task-created', e => {
+    burst('add', document.querySelector('#quest-list'));
+    notify('Task added', e.detail);
+    const row = document.querySelector('#quest-list > :last-child');
+    row?.classList.add('system-quest-enter');
+  });
+  const bell = el('button'); bell.id = 'system-bell'; bell.type = 'button';
+  bell.setAttribute('aria-label', 'Notification settings'); bell.title = 'Notifications';
+  bell.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 20a2 2 0 0 0 4 0"/></svg>';
+  const dlg = el('dialog', null, 'system-ui system-notify-settings');
+  function settings() {
+    const p = prefs(), head = el('div', null, 'sys-heading');
+    const text = el('div'); text.append(el('span', 'SYSTEM WINDOW', 'sys-kicker'), el('h3', 'Notifications'));
+    const close = el('button', '×', 'sys-close'); close.type = 'button'; close.setAttribute('aria-label', 'Close'); close.onclick = () => dlg.close();
+    head.append(text, close);
+    const toggle = (name, checked, fn) => {
+      const label = el('label'), box = el('input'); box.type = 'checkbox'; box.checked = checked;
+      box.onchange = () => { fn(box.checked); save(); }; label.append(box, document.createTextNode(name)); return label;
+    };
+    const browser = el('button', 'Enable browser notifications'); browser.type = 'button';
+    const status = el('small', 'Browser notifications require permission.');
+    browser.onclick = async () => {
+      if (!('Notification' in window)) { status.textContent = 'This browser does not support notifications.'; return; }
+      try {
+        const result = await Notification.requestPermission();
+        status.textContent = result === 'granted' ? 'Browser permission granted.' : 'Browser permission was not granted.';
+      } catch { status.textContent = 'Browser notifications are unavailable here.'; }
+    };
+    const time = el('input'); time.type = 'time'; time.value = p.time || '20:00';
+    time.onchange = () => { if (time.value) { p.time = time.value; save(); } };
+    const timeLabel = el('label', 'Reminder time'); timeLabel.append(time);
+    dlg.replaceChildren(head,
+      toggle('Action notifications', p.alerts, v => { p.alerts = v; }),
+      toggle('Daily task reminder', p.reminders, v => { p.reminders = v; }),
+      timeLabel, el('p', 'Reminders run while the app is open.'), browser, status);
+  }
+  bell.onclick = () => { settings(); dlg.showModal(); };
+  document.querySelector('header.sys-panel').append(bell); document.body.append(dlg);
+  function reminder() {
+    const p = prefs(), now = new Date();
+    const day = [now.getFullYear(), now.getMonth()+1, now.getDate()].join('-');
+    const time = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+    if (!p.reminders || time < (p.time || '20:00') || p.lastDay === day) return;
+    const remaining = state.quests.filter(q => !state.completedQuests[q.id]).length;
+    p.lastDay = day; save();
+    if (!remaining) return;
+    const message = remaining + ' task(s) remaining.';
+    if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
+      try { new Notification('Daily quest reminder', { body: message }); return; } catch {}
+    }
+    showToast('Daily quest reminder · ' + message);
+  }
+  renderQuests();
+  setInterval(reminder, 60000); reminder();
 })();
 </script></body>
 </html>
