@@ -335,7 +335,32 @@ dialog h3{font-size:22px;margin:0 0 14px}dialog h4{font-size:16px}
 html[data-theme=light] .text-slate-400,html[data-theme=light] .text-sky-300,html[data-theme=light] .text-sky-400{color:#164e76!important}
 html[data-theme=light] nav{background:#f1f7fd}
 html[data-theme=light] .glow-text{ text-shadow:none }
-@media(prefers-reduced-motion:reduce){#profile-btn{transition:none}}</style></head>
+@media(prefers-reduced-motion:reduce){#profile-btn{transition:none}}</style><style id="system-window-style">
+dialog.system-window{
+  --edge:#52c9ff;--glow:rgba(38,168,255,.38);
+  width:min(94vw,480px);max-height:86dvh;padding:24px;
+  color:#e4f5ff;background:linear-gradient(145deg,rgba(12,37,65,.98),rgba(3,12,27,.99) 65%);
+  border:1px solid var(--edge);border-radius:3px;
+  box-shadow:0 0 0 3px #071626,0 0 0 4px #24658d,0 0 38px var(--glow),inset 0 0 30px rgba(29,142,230,.12);
+  animation:system-window-in .2s ease-out;
+  overflow:auto;isolation:isolate
+}
+dialog.system-window::backdrop{background:rgba(0,8,20,.76);backdrop-filter:blur(4px)}
+.system-window .system-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #24658d;padding-bottom:12px;margin-bottom:16px}
+.system-window .system-kicker{display:block;color:#67d4ff;font:600 10px ui-monospace,monospace;letter-spacing:.23em;text-transform:uppercase;margin-bottom:4px}
+.system-window h3{font:700 24px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.06em;color:#ecfaff;text-shadow:0 0 14px var(--glow);margin:0}
+.system-window .system-close{flex:none;display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid #3989b5;border-radius:2px;background:#0a2339;color:#bfeaff;font:500 22px system-ui;cursor:pointer}
+.system-window .system-close:hover,.system-window button:hover{background:#123a57;color:#fff}
+.system-window h4{color:#76d8ff;border-bottom:1px solid #214763;padding-bottom:5px}
+.system-window label{align-items:center}
+.system-window input,.system-window select{background:#061629;color:#e4f5ff;border:1px solid #286182}
+.system-window button{border:1px solid #286182;background:#0a2339;color:#d9f3ff;border-radius:3px;cursor:pointer}
+.system-window :focus-visible{outline:2px solid #8cdeff;outline-offset:2px}
+.system-window .system-message{line-height:1.5;overflow-wrap:anywhere}
+@keyframes system-window-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){dialog.system-window{animation:none}}
+@media(max-width:480px){dialog.system-window{padding:16px}.system-window label{flex-wrap:wrap}}
+</style></head>
 <body class="pb-16">
 <div id="splash" aria-hidden="true"><div class="gate"></div><div class="gate"></div><i style="left:8%;animation-delay:0.2s"></i><i style="left:22%;animation-delay:0.6s"></i><i style="left:37%;animation-delay:0.1s"></i><i style="left:63%;animation-delay:0.4s"></i><i style="left:78%;animation-delay:0s"></i><i style="left:91%;animation-delay:0.7s"></i><svg class="am" viewBox="40 44 432 410" aria-hidden="true" fill="#00B8FF"><path d="M256 64 L256 144 L126 394 L162 394 L190 342 C202 356 220 368 242 374 L242 394 L200 394 L178 434 L62 434 Z"/><path d="M256 64 L256 144 L386 394 L350 394 L322 342 C310 356 292 368 270 374 L270 394 L312 394 L334 434 L450 434 Z"/><path d="M204 252 A64 64 0 1 0 308 252 A53 53 0 1 1 204 252 Z"/><path d="M256 218 Q262 246 288 252 Q262 258 256 286 Q250 258 224 252 Q250 246 256 218 Z"/></svg><b>ARIZEL</b><span>Monarch System awakened</span></div>
 <script>document.getElementById('splash').onclick = e => e.currentTarget.remove();</script>
@@ -1641,7 +1666,7 @@ html[data-theme=light] .glow-text{ text-shadow:none }
         document.getElementById('custom-quest-title').value = '';
         saveState();
         renderQuests();
-        showToast('New Daily Quest Added');
+        document.dispatchEvent(new CustomEvent('system-task-created', { detail: title }));
       });
 
       document.getElementById('reset-day-btn').remove();
@@ -1902,7 +1927,7 @@ function translate() {
   document.documentElement.lang = P().lang || 'en'; document.documentElement.dir = P().lang === 'ar' ? 'rtl' : 'ltr';
 }
 // profile
-const dlg = el('dialog'), open = btn('', () => { build(); translate(); dlg.showModal(); });
+const dlg = el('dialog', '', { className: 'system-window' }), open = btn('', () => { build(); translate(); dlg.showModal(); });
 open.id = 'profile-btn'; open.setAttribute('aria-label', 'Profile and settings'); document.body.append(dlg); $('header').append(open);
 const field = (label, node) => { const l = el('label'); l.append(el('span', label), node); return l; };
 const select = (key, opts) => { const s = el('select'); opts.forEach(([v,t]) => s.append(el('option', t, { value: v }))); s.value = P()[key]; s.onchange = () => { P()[key] = s.value; save(); build(); translate(); }; return s; };
@@ -1930,15 +1955,30 @@ function photoInput() {
   wrap.append(input, btn('Remove', () => { delete P().photo; save(); input.value = ''; status.textContent = 'Photo removed'; }), status);
   return wrap;
 }
+function systemHeading(title, close) {
+  const head = el('div', '', { className: 'system-heading' });
+  const text = el('div');
+  text.append(el('span', 'SYSTEM WINDOW', { className: 'system-kicker' }), el('h3', title));
+  const x = btn('×', close); x.className = 'system-close'; x.setAttribute('aria-label', 'Close window');
+  head.append(text, x); return head;
+}
+function taskNotice(title) {
+  const notice = el('dialog', '', { className: 'system-window' });
+  const close = () => notice.close();
+  notice.append(systemHeading('New task', close), el('p', title, { className: 'system-message' }), btn('Acknowledge', close));
+  notice.addEventListener('close', () => notice.remove(), { once: true });
+  document.body.append(notice); notice.showModal();
+}
+document.addEventListener('system-task-created', e => taskNotice(e.detail));
 function build() {
   const p = P();
   const tasks = state.quests.map(q => row(text(q.title, 80, v => { if (v) { q.title = v; state.customTasks = true; save(); } }), btn('✕', () => { state.quests = state.quests.filter(x => x !== q); state.customTasks = true; save(); build(); translate(); })));
   const goals = p.goals.map((g, i) => row(text(g, 100, v => { p.goals[i] = v; save(); }), btn('✕', () => { p.goals.splice(i, 1); save(); build(); translate(); })));
   const adder = (hint, add) => { const i = el('input', '', { placeholder: hint, maxLength: 80 }); return row(i, btn('Add', () => { const v = i.value.trim(); if (!v) return; add(v); save(); build(); translate(); })); };
   const targets = ['Push-ups','Sit-ups','Squats','Run km'].map((n, i) => field(n, el('input', '', { type: 'number', min: 0, max: 500, placeholder: 'auto', value: p.t[i] || '', onchange: e => { p.t[i] = Math.max(0, Math.min(500, +e.target.value || 0)); setTargets(); save(); } })));
-  dlg.replaceChildren(el('h3', 'Settings'), field('Name', text(p.name, 30, v => { p.name = v; save(); })), field('Avatar', select('avatar', ['⚔️','🛡️','🐺','🔥','🌙'].map(a => [a,a]))),
+  dlg.replaceChildren(systemHeading('Settings', () => dlg.close()), field('Name', text(p.name, 30, v => { p.name = v; save(); })), field('Avatar', select('avatar', ['⚔️','🛡️','🐺','🔥','🌙'].map(a => [a,a]))),
     field('Profile photo', photoInput()), field('Language', select('lang', [['en','English'],['fr','Français'],['ar','العربية']])), field('Theme', select('theme', [['arizel','Arizel'],['violet','Violet'],['green','Emerald'],['light','Light']])),
-    el('h4', 'My tasks'), ...tasks, adder('New task', v => { state.quests.push({ id: 'u' + Date.now(), title: v, cat: 'CUSTOM', xp: 40, gold: 25, stat: 'int', statGain: 1 }); state.customTasks = true; }),
+    el('h4', 'My tasks'), ...tasks, adder('New task', v => { state.quests.push({ id: 'u' + Date.now(), title: v, cat: 'CUSTOM', xp: 40, gold: 25, stat: 'int', statGain: 1 }); state.customTasks = true; taskNotice(v); }),
     el('h4', 'My goals'), ...goals, adder('New goal', v => p.goals.push(v)), el('h4', 'Training targets'), ...targets, btn('Close', () => dlg.close()));
 }
 const goalTab = $('#tab-' + all('.tab-btn').find(b => b.textContent.trim() === 'Goals').dataset.tab), goalBox = el("div", "", { className: "lab", id: "goalbox" }); goalTab.prepend(goalBox);
