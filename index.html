@@ -309,6 +309,19 @@ body{background:#000!important}.sys-panel,.lab{background:#02060d!important;bord
 @keyframes gone{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#splash{display:none}}
 </style>
+<style>
+header{position:relative}#profile-btn{position:absolute;top:10px;inset-inline-end:10px;font-size:22px;padding:6px}
+dialog{width:min(94vw,420px);max-height:85vh;background:#02060d;color:#f0f9ff;border:1px solid #203343;border-radius:16px;padding:18px}dialog::backdrop{background:#000c}
+dialog label{display:flex;justify-content:space-between;gap:10px;margin:8px 0}dialog h4{margin:18px 0 6px;color:#00b8ff}
+dialog input,dialog select,.lab input{background:#000;color:#f0f9ff;border:1px solid #203343;border-radius:8px;padding:8px;min-width:0}
+.row{display:flex;gap:6px;margin:6px 0}.row input{flex:1}dialog button{border:1px solid #203343;border-radius:8px;padding:8px 14px}
+.big{font:700 30px 'Chakra Petch',sans-serif;text-align:center;margin:14px 0}.lab input{width:100%}
+.tab-btn.on{color:#00b8ff!important}
+header h1{padding-inline-end:40px;font-size:21px!important}nav .tab-btn{font-size:11px!important}
+#tab-en .lab>p,#tab-de .lab>p,#goalbox>p{display:block!important;text-align:center}
+html[data-theme=violet]{filter:hue-rotate(60deg)}html[data-theme=green]{filter:hue-rotate(-55deg)}
+html[data-theme=light]{filter:invert(.93) hue-rotate(180deg);background:#000}
+</style>
 </head>
 <body class="pb-16">
 <div id="splash" aria-hidden="true"><div class="gate"></div><div class="gate"></div><i style="left:8%;animation-delay:0.2s"></i><i style="left:22%;animation-delay:0.6s"></i><i style="left:37%;animation-delay:0.1s"></i><i style="left:63%;animation-delay:0.4s"></i><i style="left:78%;animation-delay:0s"></i><i style="left:91%;animation-delay:0.7s"></i><svg class="am" viewBox="40 44 432 410" aria-hidden="true" fill="#00B8FF"><path d="M256 64 L256 144 L126 394 L162 394 L190 342 C202 356 220 368 242 374 L242 394 L200 394 L178 434 L62 434 Z"/><path d="M256 64 L256 144 L386 394 L350 394 L322 342 C310 356 292 368 270 374 L270 394 L312 394 L334 434 L450 434 Z"/><path d="M204 252 A64 64 0 1 0 308 252 A53 53 0 1 1 204 252 Z"/><path d="M256 218 Q262 246 288 252 Q262 258 256 286 Q250 258 224 252 Q250 246 256 218 Z"/></svg><b>ARIZEL</b><span>Monarch System awakened</span></div>
@@ -938,7 +951,7 @@ body{background:#000!important}.sys-panel,.lab{background:#02060d!important;bord
       for (const k of ['completedQuests','completedSalat','masteredCards','arisenShadows','clearedGates','ownedCount','paid','paidGates','due']) if (!s[k] || typeof s[k] !== 'object') s[k] = {};
       const id = v => String(v).replace(/[^\w-]/g, '');
       const custom = s.quests.filter(q => q && !DEFAULT_QUESTS.some(x => x.id === q.id)).map(q => ({ ...q, id: id(q.id), title: String(q.title).slice(0,80), xp: Math.min(100,num(q.xp,40)), gold: Math.min(100,num(q.gold,25)), statGain: Math.min(3,num(q.statGain,1)), stat: q.stat in d.stats ? q.stat : 'int' }));
-      s.quests = [...DEFAULT_QUESTS, ...custom];
+      s.quests = s.customTasks ? s.quests.filter(Boolean).map(q => ({ ...q, id: id(q.id), title: String(q.title).slice(0,80), xp: Math.min(100,num(q.xp,40)), gold: Math.min(100,num(q.gold,25)), statGain: Math.min(3,num(q.statGain,1)), stat: q.stat in d.stats ? q.stat : 'int' })) : [...DEFAULT_QUESTS, ...custom];
       s.storeItems = s.storeItems.filter(Boolean).map(x => ({ id: id(x.id), name: String(x.name).slice(0,80), cost: Math.max(10, num(x.cost,100)) }));
       if (!Array.isArray(s.history)) s.history = [];
       s.history = s.history.filter(h => h && typeof h.d === 'string');
@@ -950,6 +963,7 @@ body{background:#000!important}.sys-panel,.lab{background:#02060d!important;bord
     function setTargets() {
       const w = Math.min(8, Math.floor(state.trainDays / 6));
       [15 + 3*w, 15 + 3*w, 25 + 5*w, 2 + .5*w].forEach((t, i) => DEFAULT_WORKOUT[i].target = t);
+      (state.prefs?.t || []).forEach((v, i) => { if (+v > 0 && DEFAULT_WORKOUT[i]) DEFAULT_WORKOUT[i].target = Math.min(500, +v); });
     }
     function showPenalty(text) {
       document.querySelector('#penalty-modal p').textContent = text;
@@ -1807,9 +1821,107 @@ summary{cursor:pointer;font-weight:600;padding:4px 0}details.lab h3{display:none
 })();
 </script>
 <script>(() => {
+const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
+const el = (tag, text, props) => Object.assign(document.createElement(tag), { textContent: text || '' }, props);
+const btn = (t, f) => el('button', t, { type: 'button', onclick: f });
+const P = () => state.prefs ||= { name: '', avatar: '⚔️', lang: 'en', theme: 'arizel', t: [], goals: [] };
+const save = () => { saveState(); renderAll(); };
+const words = s => s.split(';').map(x => x.split('|'));
+// target | English | French | Arabic
+const EN = words("hello|hello|bonjour|مرحبا;thank you|thank you|merci|شكرا;please|please|s'il vous plaît|من فضلك;yes|yes|oui|نعم;no|no|non|لا;my name is|my name is|je m'appelle|اسمي;how are you|how are you|comment ça va|كيف حالك;goodbye|goodbye|au revoir|مع السلامة;water|water|eau|ماء;bread|bread|pain|خبز;house|house|maison|منزل;work|work|travail|عمل;today|today|aujourd'hui|اليوم;tomorrow|tomorrow|demain|غدا;I want|I want|je veux|أريد;I need|I need|j'ai besoin|أحتاج;I can|I can|je peux|أستطيع;I do not understand|I don't understand|je ne comprends pas|لا أفهم;how much is it|how much is it|c'est combien|بكم هذا;where is|where is|où est|أين;the price|the price|le prix|الثمن;the client|the client|le client|الزبون;the deadline|the deadline|la date limite|الموعد النهائي;I will send it|I will send it|je vais l'envoyer|سأرسله");
+const DE = words("hallo|hello|bonjour|مرحبا;danke|thank you|merci|شكرا;bitte|please|s'il vous plaît|من فضلك;ja|yes|oui|نعم;nein|no|non|لا;ich heiße|my name is|je m'appelle|اسمي;wie geht's|how are you|comment ça va|كيف حالك;tschüss|bye|salut|مع السلامة;das Wasser|water|l'eau|الماء;das Brot|bread|le pain|الخبز;das Haus|house|la maison|المنزل;die Arbeit|work|le travail|العمل;heute|today|aujourd'hui|اليوم;morgen|tomorrow|demain|غدا;ich möchte|I would like|je voudrais|أود;ich brauche|I need|j'ai besoin|أحتاج;ich kann|I can|je peux|أستطيع;ich verstehe nicht|I don't understand|je ne comprends pas|لا أفهم;wie viel kostet das|how much is it|c'est combien|بكم هذا;wo ist|where is|où est|أين;ich bin|I am|je suis|أنا;ich habe|I have|j'ai|عندي;ich komme aus Marokko|I come from Morocco|je viens du Maroc|أنا من المغرب;ich lerne Deutsch|I am learning German|j'apprends l'allemand|أتعلم الألمانية");
+const norm = s => s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim();
+const say = (t, l) => { if (!window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = l; u.rate = .85; speechSynthesis.speak(u); };
+function course(code, voice, list, title) {
+  const sec = el('section', '', { id: 'tab-' + code, className: 'hidden' }), card = el('div', '', { className: 'lab' });
+  sec.append(card); $('main').append(sec);
+  let queue = [];
+  const data = () => (state.learn ||= {})[code] ||= {};
+  const home = () => {
+    const d = data(), known = list.filter(w => d[w[0]]?.box > 0).length;
+    card.replaceChildren(el('h3', title), el('div', `${known} / ${list.length}`, { className: 'big' }), el('p', 'Daily 10 minutes: listen, say it aloud, type from memory.'), btn('Start lesson', () => {
+      const now = new Date().toLocaleDateString('en-CA');
+      queue = [...list.filter(w => d[w[0]] && d[w[0]].date <= now), ...list.filter(w => !d[w[0]]).slice(0, 5)];
+      next();
+    }));
+  };
+  const next = () => {
+    const w = queue[0]; if (!w) { home(); return showToast('Lesson done for today'); }
+    const d = data(), meaning = w[{ fr: 2, ar: 3 }[P().lang] || (code === 'en' ? 2 : 1)];
+    const listen = btn('🔊 Listen', () => say(w[0], voice));
+    if (!d[w[0]]) {
+      card.replaceChildren(el('p', 'New word'), el('div', w[0], { className: 'big' }), el('p', meaning), listen, btn('I said it. Test me', () => { d[w[0]] = { box: 0, date: '' }; queue.push(queue.shift()); next(); }));
+      return say(w[0], voice);
+    }
+    const input = el('input', '', { maxLength: 60, autocomplete: 'off', autocapitalize: 'off', placeholder: 'Type it' }), out = el('p');
+    const check = btn('Check', () => {
+      const ok = norm(input.value) === norm(w[0]), n = new Date();
+      const box = ok ? Math.min(5, (+d[w[0]].box || 0) + 1) : 0;
+      n.setDate(n.getDate() + [0,1,3,7,14,30][box]); d[w[0]] = { box, date: n.toLocaleDateString('en-CA') };
+      queue.shift(); if (!ok) queue.push(w); saveState(); say(w[0], voice);
+      out.textContent = (ok ? '✓ ' : '✗ ') + w[0]; check.replaceWith(btn('Next', next));
+    });
+    input.onkeydown = e => { if (e.key === 'Enter' && check.isConnected) check.click(); };
+    card.replaceChildren(el('div', meaning, { className: 'big' }), input, out, check);
+  };
+  return home;
+}
+const homes = [course('en', 'en-US', EN, 'English from zero'), course('de', 'de-DE', DE, 'Deutsch from zero')];
+// old flashcards move inside English
+const mine = el('details', '', { className: 'lab' }); mine.append(el('summary', 'My cards'), ...$('#tab-english').childNodes); $('#tab-en').append(mine);
+const old = $('[data-tab="english"]'); old.style.display = 'none';
+for (const [id, label] of [['de','DE'],['en','EN']]) { const b = old.cloneNode(); b.style.display = ''; b.dataset.tab = id; b.textContent = label; old.after(b); }
+all('.tab-btn').forEach(b => b.addEventListener('click', () => {
+  all('section[id^="tab-"]').forEach(s => s.classList.toggle('hidden', s.id !== 'tab-' + b.dataset.tab));
+  all('.tab-btn').forEach(x => x.classList.toggle('on', x === b)); translate();
+}));
+// language
+const T = { Today:['Aujourd’hui','اليوم'], Prayer:['Prière','الصلاة'], Goals:['Objectifs','الأهداف'], Shop:['Boutique','المتجر'], Lab:['Labo','المختبر'], TASKS:['TÂCHES','المهام'], Training:['Entraînement','التمرين'], Quran:['Coran','القرآن'], 'My stats':['Mes stats','إحصائياتي'], '+ Add a task':['+ Ajouter une tâche','+ أضف مهمة'], 'Start lesson':['Commencer','ابدأ الدرس'], Settings:['Réglages','الإعدادات'], Name:['Nom','الاسم'], Language:['Langue','اللغة'], Theme:['Thème','المظهر'], 'My tasks':['Mes tâches','مهامي'], 'My goals':['Mes objectifs','أهدافي'], 'Training targets':['Cibles d’entraînement','أهداف التمرين'], Add:['Ajouter','أضف'], Close:['Fermer','إغلاق'], 'Sign out':['Se déconnecter','تسجيل الخروج'] };
+const source = new WeakMap();
+function translate() {
+  const i = { fr: 0, ar: 1 }[P().lang];
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = walk.nextNode());) {
+    const key = source.get(n) ?? n.nodeValue.trim();
+    if (!Object.hasOwn(T, key)) continue;
+    source.set(n, key); n.nodeValue = i === undefined ? key : T[key][i];
+  }
+  document.documentElement.dir = P().lang === 'ar' ? 'rtl' : 'ltr';
+}
+// profile
+const dlg = el('dialog'), open = btn('', () => { build(); translate(); dlg.showModal(); });
+open.id = 'profile-btn'; open.setAttribute('aria-label', 'Profile and settings'); document.body.append(dlg); $('header').append(open);
+const field = (label, node) => { const l = el('label'); l.append(el('span', label), node); return l; };
+const select = (key, opts) => { const s = el('select'); opts.forEach(([v,t]) => s.append(el('option', t, { value: v }))); s.value = P()[key]; s.onchange = () => { P()[key] = s.value; save(); build(); translate(); }; return s; };
+const text = (value, max, change) => el('input', '', { value, maxLength: max, onchange: e => change(e.target.value.trim()) });
+const row = (...n) => { const d = el('div', '', { className: 'row' }); d.append(...n); return d; };
+function build() {
+  const p = P();
+  const tasks = state.quests.map(q => row(text(q.title, 80, v => { if (v) { q.title = v; state.customTasks = true; save(); } }), btn('✕', () => { state.quests = state.quests.filter(x => x !== q); state.customTasks = true; save(); build(); translate(); })));
+  const goals = p.goals.map((g, i) => row(text(g, 100, v => { p.goals[i] = v; save(); }), btn('✕', () => { p.goals.splice(i, 1); save(); build(); translate(); })));
+  const adder = (hint, add) => { const i = el('input', '', { placeholder: hint, maxLength: 80 }); return row(i, btn('Add', () => { const v = i.value.trim(); if (!v) return; add(v); save(); build(); translate(); })); };
+  const targets = ['Push-ups','Sit-ups','Squats','Run km'].map((n, i) => field(n, el('input', '', { type: 'number', min: 0, max: 500, placeholder: 'auto', value: p.t[i] || '', onchange: e => { p.t[i] = Math.max(0, Math.min(500, +e.target.value || 0)); setTargets(); save(); } })));
+  dlg.replaceChildren(el('h3', 'Settings'), field('Name', text(p.name, 30, v => { p.name = v; save(); })), field('Avatar', select('avatar', ['⚔️','🛡️','🐺','🔥','🌙'].map(a => [a,a]))),
+    field('Language', select('lang', [['en','English'],['fr','Français'],['ar','العربية']])), field('Theme', select('theme', [['arizel','Arizel'],['violet','Violet'],['green','Emerald'],['light','Light']])),
+    el('h4', 'My tasks'), ...tasks, adder('New task', v => { state.quests.push({ id: 'u' + Date.now(), title: v, cat: 'CUSTOM', xp: 40, gold: 25, stat: 'int', statGain: 1 }); state.customTasks = true; }),
+    el('h4', 'My goals'), ...goals, adder('New goal', v => p.goals.push(v)), el('h4', 'Training targets'), ...targets, btn('Close', () => dlg.close()));
+}
+const goalTab = $('#tab-' + all('.tab-btn').find(b => b.textContent.trim() === 'Goals').dataset.tab), goalBox = el("div", "", { className: "lab", id: "goalbox" }); goalTab.prepend(goalBox);
+function paint() {
+  const p = P(); if (!Array.isArray(p.goals)) p.goals = []; if (!Array.isArray(p.t)) p.t = [];
+  document.documentElement.dataset.theme = p.theme; open.textContent = p.avatar;
+  $('header h1').textContent = p.name || 'MONARCH SYSTEM';
+  goalBox.replaceChildren(el('h3', 'My goals'), ...(p.goals.length ? p.goals.map(g => el('p', '◆ ' + g)) : [el('p', 'Add goals from your profile.')]));
+  homes.forEach(h => h()); translate();
+}
+const render = renderAll; renderAll = () => { render(); paint(); };
+setTargets(); renderAll();
+})();
+</script>
+<script>(() => {
   const box = document.createElement('div');
   box.style.cssText = 'position:fixed;inset:0;z-index:999;background:#030711;display:flex;align-items:center;justify-content:center;padding:20px';
-  box.innerHTML = '<form style="width:100%;max-width:320px;display:grid;gap:10px"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iMTAyNCIgaGVpZ2h0PSIxMDI0IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkFyaXplbCBsb2dvIj4KICA8dGl0bGU+QXJpemVsPC90aXRsZT4KICA8ZGVzYz5IaWdoLXF1YWxpdHkgc2NhbGFibGUgdmVjdG9yIGxvZ28gZm9yIEFyaXplbDogYW4gYXNjZW5kaW5nIGdlb21ldHJpYyBBIG1hcmsgZW5jbG9zaW5nIGEgbWluaW1hbGlzdCBjcmVzY2VudCBhbmQgZm91ci1wb2ludCBndWlkaW5nIHN0YXIgb24gYSB0cmFuc3BhcmVudCBiYWNrZ3JvdW5kLjwvZGVzYz4KICA8ZyBmaWxsPSIjMDBCOEZGIj4KICAgIDwhLS0gTGVmdCBzdHlsaXplZCBBIHdpbmcgd2l0aCBzdGVwcGVkIGlud2FyZCBmb290IC0tPgogICAgPHBhdGggZD0iTTI1NiA2NCBMMjU2IDE0NCBMMTI2IDM5NCBMMTYyIDM5NCBMMTkwIDM0MiBDMjAyIDM1NiAyMjAgMzY4IDI0MiAzNzQgTDI0MiAzOTQgTDIwMCAzOTQgTDE3OCA0MzQgTDYyIDQzNCBaIi8+CiAgICA8IS0tIFJpZ2h0IHN0eWxpemVkIEEgd2luZyAoZXhhY3QgbWlycm9yKSAtLT4KICAgIDxwYXRoIGQ9Ik0yNTYgNjQgTDI1NiAxNDQgTDM4NiAzOTQgTDM1MCAzOTQgTDMyMiAzNDIgQzMxMCAzNTYgMjkyIDM2OCAyNzAgMzc0IEwyNzAgMzk0IEwzMTIgMzk0IEwzMzQgNDM0IEw0NTAgNDM0IFoiLz4KICAgIDwhLS0gSW5uZXIgbWluaW1hbGlzdCBjcmVzY2VudCAtLT4KICAgIDxwYXRoIGQ9Ik0yMDQgMjUyIEE2NCA2NCAwIDEgMCAzMDggMjUyIEE1MyA1MyAwIDEgMSAyMDQgMjUyIFoiLz4KICAgIDwhLS0gRm91ci1wb2ludCBndWlkaW5nIHN0YXIgLS0+CiAgICA8cGF0aCBkPSJNMjU2IDIxOCBRMjYyIDI0NiAyODggMjUyIFEyNjIgMjU4IDI1NiAyODYgUTI1MCAyNTggMjI0IDI1MiBRMjUwIDI0NiAyNTYgMjE4IFoiLz4KICA8L2c+Cjwvc3ZnPg==" alt="" width="72" height="72" style="margin:auto"><h2 class="font-display" style="font-size:24px;text-align:center">Arizel sign in</h2><input name="n" placeholder="Name" autocomplete="username" autocapitalize="none" minlength="3" maxlength="32" pattern="[A-Za-z0-9_.\-]+" required><input name="p" type="password" placeholder="Password (10+ characters)" autocomplete="current-password" minlength="10" maxlength="128" required><input name="i" placeholder="Invite code (new account only)" autocomplete="off"><button value="login" class="sys-btn-primary" style="padding:10px;border-radius:8px">Sign in</button><button value="register" style="padding:10px">Create account</button><p role="alert"></p></form>';
+  box.innerHTML = '<form style="width:100%;max-width:320px;display:grid;gap:10px"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iMTAyNCIgaGVpZ2h0PSIxMDI0IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkFyaXplbCBsb2dvIj4KICA8dGl0bGU+QXJpemVsPC90aXRsZT4KICA8ZGVzYz5IaWdoLXF1YWxpdHkgc2NhbGFibGUgdmVjdG9yIGxvZ28gZm9yIEFyaXplbDogYW4gYXNjZW5kaW5nIGdlb21ldHJpYyBBIG1hcmsgZW5jbG9zaW5nIGEgbWluaW1hbGlzdCBjcmVzY2VudCBhbmQgZm91ci1wb2ludCBndWlkaW5nIHN0YXIgb24gYSB0cmFuc3BhcmVudCBiYWNrZ3JvdW5kLjwvZGVzYz4KICA8ZyBmaWxsPSIjMDBCOEZGIj4KICAgIDwhLS0gTGVmdCBzdHlsaXplZCBBIHdpbmcgd2l0aCBzdGVwcGVkIGlud2FyZCBmb290IC0tPgogICAgPHBhdGggZD0iTTI1NiA2NCBMMjU2IDE0NCBMMTI2IDM5NCBMMTYyIDM5NCBMMTkwIDM0MiBDMjAyIDM1NiAyMjAgMzY4IDI0MiAzNzQgTDI0MiAzOTQgTDIwMCAzOTQgTDE3OCA0MzQgTDYyIDQzNCBaIi8+CiAgICA8IS0tIFJpZ2h0IHN0eWxpemVkIEEgd2luZyAoZXhhY3QgbWlycm9yKSAtLT4KICAgIDxwYXRoIGQ9Ik0yNTYgNjQgTDI1NiAxNDQgTDM4NiAzOTQgTDM1MCAzOTQgTDMyMiAzNDIgQzMxMCAzNTYgMjkyIDM2OCAyNzAgMzc0IEwyNzAgMzk0IEwzMTIgMzk0IEwzMzQgNDM0IEw0NTAgNDM0IFoiLz4KICAgIDwhLS0gSW5uZXIgbWluaW1hbGlzdCBjcmVzY2VudCAtLT4KICAgIDxwYXRoIGQ9Ik0yMDQgMjUyIEE2NCA2NCAwIDEgMCAzMDggMjUyIEE1MyA1MyAwIDEgMSAyMDQgMjUyIFoiLz4KICAgIDwhLS0gRm91ci1wb2ludCBndWlkaW5nIHN0YXIgLS0+CiAgICA8cGF0aCBkPSJNMjU2IDIxOCBRMjYyIDI0NiAyODggMjUyIFEyNjIgMjU4IDI1NiAyODYgUTI1MCAyNTggMjI0IDI1MiBRMjUwIDI0NiAyNTYgMjE4IFoiLz4KICA8L2c+Cjwvc3ZnPg==" alt="" width="72" height="72" style="margin:auto"><h2 class="font-display" style="font-size:24px;text-align:center">Arizel sign in</h2><input name="n" placeholder="Name" autocomplete="username" autocapitalize="none" minlength="3" maxlength="32" pattern="[A-Za-z0-9_.\-]+" required><input name="p" type="password" placeholder="Password (10+ characters)" autocomplete="current-password" minlength="10" maxlength="128" required><input name="i" placeholder="Invite code (new account only)" autocomplete="off"><button value="login" class="sys-btn-primary" style="padding:10px;border-radius:8px">Sign in</button><button value="register" style="padding:10px">Create account</button><a href="/auth/google" style="display:block;text-align:center;margin-top:12px;padding:10px;border-radius:6px;background:#fff;color:#000;text-decoration:none;font-weight:600;font-size:14px;">Continue with Google</a><p role="alert"></p></form>';
   box.querySelectorAll('input').forEach(i => i.style.cssText = 'background:#000;border:1px solid #255477;border-radius:8px;padding:10px');
   const form = box.firstChild, msg = box.querySelector('p');
   const ls = localStorage, local = saveState;
