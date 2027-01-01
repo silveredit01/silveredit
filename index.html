@@ -309,57 +309,31 @@ body{background:#000!important}.sys-panel,.lab{background:#02060d!important;bord
 @keyframes gone{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#splash{display:none}}
 </style>
-<style>
-header{position:relative}#profile-btn{position:absolute;top:10px;inset-inline-end:10px;font-size:22px;padding:6px}
-dialog{width:min(94vw,420px);max-height:85vh;background:#02060d;color:#f0f9ff;border:1px solid #203343;border-radius:16px;padding:18px}dialog::backdrop{background:#000c}
-dialog label{display:flex;justify-content:space-between;gap:10px;margin:8px 0}dialog h4{margin:18px 0 6px;color:#00b8ff}
-dialog input,dialog select,.lab input{background:#000;color:#f0f9ff;border:1px solid #203343;border-radius:8px;padding:8px;min-width:0}
-.row{display:flex;gap:6px;margin:6px 0}.row input{flex:1}dialog button{border:1px solid #203343;border-radius:8px;padding:8px 14px}
-.big{font:700 30px 'Chakra Petch',sans-serif;text-align:center;margin:14px 0}.lab input{width:100%}
-.tab-btn.on{color:#00b8ff!important}
-header h1{padding-inline-end:40px;font-size:21px!important}nav .tab-btn{font-size:11px!important}
-#tab-en .lab>p,#tab-de .lab>p,#goalbox>p{display:block!important;text-align:center}
-
-
-</style>
-<style>html[data-theme=violet]{--bg-void:#10091b;--bg-deep:#170e24;--bg-panel:rgba(24,13,37,.96);--border-blue:#633d85;--border-blue-bright:#c084fc;--blue-core:#a855f7;--blue-highlight:#c084fc;--blue-ice:#e9d5ff;--text-main:#faf5ff;--text-dim:#c4a6df}
-html[data-theme=green]{--bg-void:#04130f;--bg-deep:#071c15;--bg-panel:rgba(7,28,20,.96);--border-blue:#246b50;--border-blue-bright:#34d399;--blue-core:#10b981;--blue-highlight:#34d399;--blue-ice:#a7f3d0;--text-main:#ecfdf5;--text-dim:#88bea7}
-html[data-theme=light]{--bg-void:#e8f2fb;--bg-deep:#f1f7fd;--bg-panel:rgba(255,255,255,.97);--border-blue:#9cbdd7;--border-blue-bright:#0876b6;--blue-core:#0876b6;--blue-highlight:#0876b6;--blue-ice:#164e76;--text-main:#102c43;--text-dim:#42647e;color-scheme:light}
-body{background-color:var(--bg-void)}
-#profile-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;overflow:hidden;border:1px solid var(--border-blue-bright);background:var(--bg-panel);cursor:pointer}
-#profile-btn img{width:100%;height:100%;object-fit:cover}
-dialog{background:var(--bg-panel);color:var(--text-main);border-color:var(--border-blue-bright);overflow:auto}
-dialog input,dialog select{background:var(--bg-deep);color:var(--text-main);border-color:var(--border-blue)}
-dialog button{cursor:pointer;color:var(--text-main);border-color:var(--border-blue)}
-dialog h3{font-size:22px;margin:0 0 14px}dialog h4{font-size:16px}
-html[data-theme=light] .text-slate-400,html[data-theme=light] .text-sky-300,html[data-theme=light] .text-sky-400{color:#164e76!important}
-html[data-theme=light] nav{background:#f1f7fd}
-html[data-theme=light] .glow-text{ text-shadow:none }
-@media(prefers-reduced-motion:reduce){#profile-btn{transition:none}}</style><style id="system-window-style">
-dialog.system-window{
-  --edge:#52c9ff;--glow:rgba(38,168,255,.38);
-  width:min(94vw,480px);max-height:86dvh;padding:24px;
-  color:#e4f5ff;background:linear-gradient(145deg,rgba(12,37,65,.98),rgba(3,12,27,.99) 65%);
-  border:1px solid var(--edge);border-radius:3px;
-  box-shadow:0 0 0 3px #071626,0 0 0 4px #24658d,0 0 38px var(--glow),inset 0 0 30px rgba(29,142,230,.12);
-  animation:system-window-in .2s ease-out;
-  overflow:auto;isolation:isolate
-}
-dialog.system-window::backdrop{background:rgba(0,8,20,.76);backdrop-filter:blur(4px)}
-.system-window .system-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #24658d;padding-bottom:12px;margin-bottom:16px}
-.system-window .system-kicker{display:block;color:#67d4ff;font:600 10px ui-monospace,monospace;letter-spacing:.23em;text-transform:uppercase;margin-bottom:4px}
-.system-window h3{font:700 24px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.06em;color:#ecfaff;text-shadow:0 0 14px var(--glow);margin:0}
-.system-window .system-close{flex:none;display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid #3989b5;border-radius:2px;background:#0a2339;color:#bfeaff;font:500 22px system-ui;cursor:pointer}
-.system-window .system-close:hover,.system-window button:hover{background:#123a57;color:#fff}
-.system-window h4{color:#76d8ff;border-bottom:1px solid #214763;padding-bottom:5px}
-.system-window label{align-items:center}
-.system-window input,.system-window select{background:#061629;color:#e4f5ff;border:1px solid #286182}
-.system-window button{border:1px solid #286182;background:#0a2339;color:#d9f3ff;border-radius:3px;cursor:pointer}
-.system-window :focus-visible{outline:2px solid #8cdeff;outline-offset:2px}
-.system-window .system-message{line-height:1.5;overflow-wrap:anywhere}
-@keyframes system-window-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
-@media(prefers-reduced-motion:reduce){dialog.system-window{animation:none}}
-@media(max-width:480px){dialog.system-window{padding:16px}.system-window label{flex-wrap:wrap}}
+<style id="system-ui-style">#system-profile-trigger{position:absolute;top:12px;right:12px;width:44px;height:44px;border:1px solid #50c9ff;background:#09243c;color:#d4f3ff;border-radius:50%;display:grid;place-items:center;font-size:22px;cursor:pointer;box-shadow:0 0 16px #168de877;z-index:2}
+header.sys-panel{position:relative}
+header.sys-panel h1{padding-right:40px}
+#system-profile-trigger img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+html[data-system-theme=violet]{--border-blue:rgba(168,85,247,.5);--border-blue-bright:#c084fc;--blue-core:#a855f7;--blue-highlight:#c084fc;--blue-ice:#e9d5ff}
+html[data-system-theme=green]{--border-blue:rgba(16,185,129,.5);--border-blue-bright:#34d399;--blue-core:#10b981;--blue-highlight:#34d399;--blue-ice:#a7f3d0}
+html[data-system-theme=violet] .sys-panel{border-color:#8750b6}
+html[data-system-theme=green] .sys-panel{border-color:#26866c}
+dialog.system-ui{--edge:#5acbff;--glow:#159eff66;width:min(94vw,480px);max-height:86dvh;overflow:auto;padding:22px;color:#e3f5ff;background:linear-gradient(145deg,#102e4bfa,#030d1dfd 65%);border:1px solid var(--edge);border-radius:2px;box-shadow:0 0 0 3px #071626,0 0 0 4px #24658d,0 0 38px var(--glow),inset 0 0 26px #1d8ee61c;animation:system-ui-enter .2s ease-out}
+dialog.system-ui::backdrop{background:#020916c9;backdrop-filter:blur(4px)}
+.system-ui .sys-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #28658a;padding-bottom:12px;margin-bottom:16px}
+.system-ui .sys-kicker{display:block;color:#70d7ff;font:600 10px ui-monospace,monospace;letter-spacing:.24em;margin-bottom:4px}
+.system-ui h3{font:700 24px 'Chakra Petch',system-ui,sans-serif;color:#e6f7ff;text-shadow:0 0 14px var(--glow);margin:0}
+.system-ui button,.system-ui input,.system-ui select{font:inherit;color:#e0f4ff;background:#081e33;border:1px solid #34799f;border-radius:3px;padding:9px 12px}
+.system-ui button{cursor:pointer}
+.system-ui button:hover,.system-ui button[aria-selected=true]{background:#174564;border-color:#68d2ff}
+.system-ui .sys-close{width:36px;height:36px;padding:0;font-size:24px;line-height:1;flex:none}
+.system-ui .sys-tabs,.system-ui .sys-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.system-ui label{display:grid;gap:5px;margin:12px 0;color:#a8d8ef;font-size:14px}
+.system-ui .sys-item{display:flex;gap:8px;margin:8px 0;align-items:center;justify-content:space-between}
+.system-ui :focus-visible,#system-profile-trigger:focus-visible{outline:2px solid #8cdeff;outline-offset:3px}
+.system-ui .sys-message{overflow-wrap:anywhere;line-height:1.6}
+@keyframes system-ui-enter{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){dialog.system-ui{animation:none}}
+@media(max-width:480px){dialog.system-ui{padding:15px}}
 </style></head>
 <body class="pb-16">
 <div id="splash" aria-hidden="true"><div class="gate"></div><div class="gate"></div><i style="left:8%;animation-delay:0.2s"></i><i style="left:22%;animation-delay:0.6s"></i><i style="left:37%;animation-delay:0.1s"></i><i style="left:63%;animation-delay:0.4s"></i><i style="left:78%;animation-delay:0s"></i><i style="left:91%;animation-delay:0.7s"></i><svg class="am" viewBox="40 44 432 410" aria-hidden="true" fill="#00B8FF"><path d="M256 64 L256 144 L126 394 L162 394 L190 342 C202 356 220 368 242 374 L242 394 L200 394 L178 434 L62 434 Z"/><path d="M256 64 L256 144 L386 394 L350 394 L322 342 C310 356 292 368 270 374 L270 394 L312 394 L334 434 L450 434 Z"/><path d="M204 252 A64 64 0 1 0 308 252 A53 53 0 1 1 204 252 Z"/><path d="M256 218 Q262 246 288 252 Q262 258 256 286 Q250 258 224 252 Q250 246 256 218 Z"/></svg><b>ARIZEL</b><span>Monarch System awakened</span></div>
@@ -989,7 +963,7 @@ dialog.system-window::backdrop{background:rgba(0,8,20,.76);backdrop-filter:blur(
       for (const k of ['completedQuests','completedSalat','masteredCards','arisenShadows','clearedGates','ownedCount','paid','paidGates','due']) if (!s[k] || typeof s[k] !== 'object') s[k] = {};
       const id = v => String(v).replace(/[^\w-]/g, '');
       const custom = s.quests.filter(q => q && !DEFAULT_QUESTS.some(x => x.id === q.id)).map(q => ({ ...q, id: id(q.id), title: String(q.title).slice(0,80), xp: Math.min(100,num(q.xp,40)), gold: Math.min(100,num(q.gold,25)), statGain: Math.min(3,num(q.statGain,1)), stat: q.stat in d.stats ? q.stat : 'int' }));
-      s.quests = s.customTasks ? s.quests.filter(Boolean).map(q => ({ ...q, id: id(q.id), title: String(q.title).slice(0,80), xp: Math.min(100,num(q.xp,40)), gold: Math.min(100,num(q.gold,25)), statGain: Math.min(3,num(q.statGain,1)), stat: q.stat in d.stats ? q.stat : 'int' })) : [...DEFAULT_QUESTS, ...custom];
+      s.quests = [...DEFAULT_QUESTS, ...custom];
       s.storeItems = s.storeItems.filter(Boolean).map(x => ({ id: id(x.id), name: String(x.name).slice(0,80), cost: Math.max(10, num(x.cost,100)) }));
       if (!Array.isArray(s.history)) s.history = [];
       s.history = s.history.filter(h => h && typeof h.d === 'string');
@@ -1001,7 +975,6 @@ dialog.system-window::backdrop{background:rgba(0,8,20,.76);backdrop-filter:blur(
     function setTargets() {
       const w = Math.min(8, Math.floor(state.trainDays / 6));
       [15 + 3*w, 15 + 3*w, 25 + 5*w, 2 + .5*w].forEach((t, i) => DEFAULT_WORKOUT[i].target = t);
-      (state.prefs?.t || []).forEach((v, i) => { if (+v > 0 && DEFAULT_WORKOUT[i]) DEFAULT_WORKOUT[i].target = Math.min(500, +v); });
     }
     function showPenalty(text) {
       document.querySelector('#penalty-modal p').textContent = text;
@@ -1859,144 +1832,9 @@ summary{cursor:pointer;font-weight:600;padding:4px 0}details.lab h3{display:none
 })();
 </script>
 <script>(() => {
-const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
-const el = (tag, text, props) => Object.assign(document.createElement(tag), { textContent: text || '' }, props);
-const btn = (t, f) => el('button', t, { type: 'button', onclick: f });
-const P = () => state.prefs ||= { name: '', avatar: '⚔️', lang: 'en', theme: 'arizel', t: [], goals: [] };
-const save = () => { saveState(); renderAll(); };
-const words = s => s.split(';').map(x => x.split('|'));
-// target | English | French | Arabic
-const EN = words("hello|hello|bonjour|مرحبا;thank you|thank you|merci|شكرا;please|please|s'il vous plaît|من فضلك;yes|yes|oui|نعم;no|no|non|لا;my name is|my name is|je m'appelle|اسمي;how are you|how are you|comment ça va|كيف حالك;goodbye|goodbye|au revoir|مع السلامة;water|water|eau|ماء;bread|bread|pain|خبز;house|house|maison|منزل;work|work|travail|عمل;today|today|aujourd'hui|اليوم;tomorrow|tomorrow|demain|غدا;I want|I want|je veux|أريد;I need|I need|j'ai besoin|أحتاج;I can|I can|je peux|أستطيع;I do not understand|I don't understand|je ne comprends pas|لا أفهم;how much is it|how much is it|c'est combien|بكم هذا;where is|where is|où est|أين;the price|the price|le prix|الثمن;the client|the client|le client|الزبون;the deadline|the deadline|la date limite|الموعد النهائي;I will send it|I will send it|je vais l'envoyer|سأرسله");
-const DE = words("hallo|hello|bonjour|مرحبا;danke|thank you|merci|شكرا;bitte|please|s'il vous plaît|من فضلك;ja|yes|oui|نعم;nein|no|non|لا;ich heiße|my name is|je m'appelle|اسمي;wie geht's|how are you|comment ça va|كيف حالك;tschüss|bye|salut|مع السلامة;das Wasser|water|l'eau|الماء;das Brot|bread|le pain|الخبز;das Haus|house|la maison|المنزل;die Arbeit|work|le travail|العمل;heute|today|aujourd'hui|اليوم;morgen|tomorrow|demain|غدا;ich möchte|I would like|je voudrais|أود;ich brauche|I need|j'ai besoin|أحتاج;ich kann|I can|je peux|أستطيع;ich verstehe nicht|I don't understand|je ne comprends pas|لا أفهم;wie viel kostet das|how much is it|c'est combien|بكم هذا;wo ist|where is|où est|أين;ich bin|I am|je suis|أنا;ich habe|I have|j'ai|عندي;ich komme aus Marokko|I come from Morocco|je viens du Maroc|أنا من المغرب;ich lerne Deutsch|I am learning German|j'apprends l'allemand|أتعلم الألمانية");
-const norm = s => s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim();
-const say = (t, l) => { if (!window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = l; u.rate = .85; speechSynthesis.speak(u); };
-function course(code, voice, list, title) {
-  const sec = el('section', '', { id: 'tab-' + code, className: 'hidden' }), card = el('div', '', { className: 'lab' });
-  sec.append(card); $('main').append(sec);
-  let queue = [];
-  const data = () => (state.learn ||= {})[code] ||= {};
-  const home = () => {
-    const d = data(), known = list.filter(w => d[w[0]]?.box > 0).length;
-    card.replaceChildren(el('h3', title), el('div', `${known} / ${list.length}`, { className: 'big' }), el('p', 'Daily 10 minutes: listen, say it aloud, type from memory.'), btn('Start lesson', () => {
-      const now = new Date().toLocaleDateString('en-CA');
-      queue = [...list.filter(w => d[w[0]] && d[w[0]].date <= now), ...list.filter(w => !d[w[0]]).slice(0, 5)];
-      next();
-    }));
-  };
-  const next = () => {
-    const w = queue[0]; if (!w) { home(); return showToast('Lesson done for today'); }
-    const d = data(), meaning = w[{ fr: 2, ar: 3 }[P().lang] || (code === 'en' ? 2 : 1)];
-    const listen = btn('🔊 Listen', () => say(w[0], voice));
-    if (!d[w[0]]) {
-      card.replaceChildren(el('p', 'New word'), el('div', w[0], { className: 'big' }), el('p', meaning), listen, btn('I said it. Test me', () => { d[w[0]] = { box: 0, date: '' }; queue.push(queue.shift()); next(); }));
-      return say(w[0], voice);
-    }
-    const input = el('input', '', { maxLength: 60, autocomplete: 'off', autocapitalize: 'off', placeholder: 'Type it' }), out = el('p');
-    const check = btn('Check', () => {
-      const ok = norm(input.value) === norm(w[0]), n = new Date();
-      const box = ok ? Math.min(5, (+d[w[0]].box || 0) + 1) : 0;
-      n.setDate(n.getDate() + [0,1,3,7,14,30][box]); d[w[0]] = { box, date: n.toLocaleDateString('en-CA') };
-      queue.shift(); if (!ok) queue.push(w); saveState(); say(w[0], voice);
-      out.textContent = (ok ? '✓ ' : '✗ ') + w[0]; check.replaceWith(btn('Next', next));
-    });
-    input.onkeydown = e => { if (e.key === 'Enter' && check.isConnected) check.click(); };
-    card.replaceChildren(el('div', meaning, { className: 'big' }), input, out, check);
-  };
-  return home;
-}
-const homes = [course('en', 'en-US', EN, 'English from zero'), course('de', 'de-DE', DE, 'Deutsch from zero')];
-// old flashcards move inside English
-const mine = el('details', '', { className: 'lab' }); mine.append(el('summary', 'My cards'), ...$('#tab-english').childNodes); $('#tab-en').append(mine);
-const old = $('[data-tab="english"]'); old.style.display = 'none';
-for (const [id, label] of [['de','DE'],['en','EN']]) { const b = old.cloneNode(); b.style.display = ''; b.dataset.tab = id; b.textContent = label; old.after(b); }
-all('.tab-btn').forEach(b => b.addEventListener('click', () => {
-  all('section[id^="tab-"]').forEach(s => s.classList.toggle('hidden', s.id !== 'tab-' + b.dataset.tab));
-  all('.tab-btn').forEach(x => x.classList.toggle('on', x === b)); translate();
-}));
-// language
-const T = { Today:['Aujourd’hui','اليوم'], Prayer:['Prière','الصلاة'], Goals:['Objectifs','الأهداف'], Shop:['Boutique','المتجر'], Lab:['Labo','المختبر'], TASKS:['TÂCHES','المهام'], Training:['Entraînement','التمرين'], Quran:['Coran','القرآن'], 'My stats':['Mes stats','إحصائياتي'], '+ Add a task':['+ Ajouter une tâche','+ أضف مهمة'], 'Start lesson':['Commencer','ابدأ الدرس'], Settings:['Réglages','الإعدادات'], Name:['Nom','الاسم'], Language:['Langue','اللغة'], Theme:['Thème','المظهر'], 'My tasks':['Mes tâches','مهامي'], 'My goals':['Mes objectifs','أهدافي'], 'Training targets':['Cibles d’entraînement','أهداف التمرين'], Add:['Ajouter','أضف'], Close:['Fermer','إغلاق'], 'Sign out':['Se déconnecter','تسجيل الخروج'] };
-const source = new WeakMap();
-function translate() {
-  const i = { fr: 0, ar: 1 }[P().lang];
-  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  for (let n; (n = walk.nextNode());) {
-    const key = source.get(n) ?? n.nodeValue.trim();
-    if (!Object.hasOwn(T, key)) continue;
-    source.set(n, key); n.nodeValue = i === undefined ? key : T[key][i];
-  }
-  document.documentElement.lang = P().lang || 'en'; document.documentElement.dir = P().lang === 'ar' ? 'rtl' : 'ltr';
-}
-// profile
-const dlg = el('dialog', '', { className: 'system-window' }), open = btn('', () => { build(); translate(); dlg.showModal(); });
-open.id = 'profile-btn'; open.setAttribute('aria-label', 'Profile and settings'); document.body.append(dlg); $('header').append(open);
-const field = (label, node) => { const l = el('label'); l.append(el('span', label), node); return l; };
-const select = (key, opts) => { const s = el('select'); opts.forEach(([v,t]) => s.append(el('option', t, { value: v }))); s.value = P()[key]; s.onchange = () => { P()[key] = s.value; save(); build(); translate(); }; return s; };
-const text = (value, max, change) => el('input', '', { value, maxLength: max, onchange: e => change(e.target.value.trim()) });
-const row = (...n) => { const d = el('div', '', { className: 'row' }); d.append(...n); return d; };
-function photoInput() {
-  const wrap = el('div');
-  const input = el('input', '', { type: 'file', accept: 'image/*' });
-  input.style.maxWidth = '180px';
-  const status = el('small');
-  input.onchange = async () => {
-    const file = input.files[0]; if (!file) return;
-    if (file.size > 8 * 1024 * 1024) { status.textContent = 'Choose an image under 8 MB.'; return; }
-    const url = URL.createObjectURL(file);
-    try {
-      const img = new Image(); img.src = url; await img.decode();
-      const canvas = document.createElement('canvas'); canvas.width = canvas.height = 160;
-      const side = Math.min(img.naturalWidth, img.naturalHeight);
-      if (!side) throw new Error('Invalid image');
-      canvas.getContext('2d').drawImage(img, (img.naturalWidth-side)/2, (img.naturalHeight-side)/2, side, side, 0, 0, 160, 160);
-      P().photo = canvas.toDataURL('image/webp', 0.8); save(); status.textContent = 'Photo saved';
-    } catch { status.textContent = 'Could not read this image.'; }
-    finally { URL.revokeObjectURL(url); }
-  };
-  wrap.append(input, btn('Remove', () => { delete P().photo; save(); input.value = ''; status.textContent = 'Photo removed'; }), status);
-  return wrap;
-}
-function systemHeading(title, close) {
-  const head = el('div', '', { className: 'system-heading' });
-  const text = el('div');
-  text.append(el('span', 'SYSTEM WINDOW', { className: 'system-kicker' }), el('h3', title));
-  const x = btn('×', close); x.className = 'system-close'; x.setAttribute('aria-label', 'Close window');
-  head.append(text, x); return head;
-}
-function taskNotice(title) {
-  const notice = el('dialog', '', { className: 'system-window' });
-  const close = () => notice.close();
-  notice.append(systemHeading('New task', close), el('p', title, { className: 'system-message' }), btn('Acknowledge', close));
-  notice.addEventListener('close', () => notice.remove(), { once: true });
-  document.body.append(notice); notice.showModal();
-}
-document.addEventListener('system-task-created', e => taskNotice(e.detail));
-function build() {
-  const p = P();
-  const tasks = state.quests.map(q => row(text(q.title, 80, v => { if (v) { q.title = v; state.customTasks = true; save(); } }), btn('✕', () => { state.quests = state.quests.filter(x => x !== q); state.customTasks = true; save(); build(); translate(); })));
-  const goals = p.goals.map((g, i) => row(text(g, 100, v => { p.goals[i] = v; save(); }), btn('✕', () => { p.goals.splice(i, 1); save(); build(); translate(); })));
-  const adder = (hint, add) => { const i = el('input', '', { placeholder: hint, maxLength: 80 }); return row(i, btn('Add', () => { const v = i.value.trim(); if (!v) return; add(v); save(); build(); translate(); })); };
-  const targets = ['Push-ups','Sit-ups','Squats','Run km'].map((n, i) => field(n, el('input', '', { type: 'number', min: 0, max: 500, placeholder: 'auto', value: p.t[i] || '', onchange: e => { p.t[i] = Math.max(0, Math.min(500, +e.target.value || 0)); setTargets(); save(); } })));
-  dlg.replaceChildren(systemHeading('Settings', () => dlg.close()), field('Name', text(p.name, 30, v => { p.name = v; save(); })), field('Avatar', select('avatar', ['⚔️','🛡️','🐺','🔥','🌙'].map(a => [a,a]))),
-    field('Profile photo', photoInput()), field('Language', select('lang', [['en','English'],['fr','Français'],['ar','العربية']])), field('Theme', select('theme', [['arizel','Arizel'],['violet','Violet'],['green','Emerald'],['light','Light']])),
-    el('h4', 'My tasks'), ...tasks, adder('New task', v => { state.quests.push({ id: 'u' + Date.now(), title: v, cat: 'CUSTOM', xp: 40, gold: 25, stat: 'int', statGain: 1 }); state.customTasks = true; taskNotice(v); }),
-    el('h4', 'My goals'), ...goals, adder('New goal', v => p.goals.push(v)), el('h4', 'Training targets'), ...targets, btn('Close', () => dlg.close()));
-}
-const goalTab = $('#tab-' + all('.tab-btn').find(b => b.textContent.trim() === 'Goals').dataset.tab), goalBox = el("div", "", { className: "lab", id: "goalbox" }); goalTab.prepend(goalBox);
-function paint() {
-  const p = P(); if (!Array.isArray(p.goals)) p.goals = []; if (!Array.isArray(p.t)) p.t = [];
-  document.documentElement.dataset.theme = p.theme; open.replaceChildren(p.photo ? el('img', '', { src: p.photo, alt: '' }) : document.createTextNode(p.avatar || '⚔️'));
-  $('header h1').textContent = p.name || 'MONARCH SYSTEM';
-  goalBox.replaceChildren(el('h3', 'My goals'), ...(p.goals.length ? p.goals.map(g => el('p', '◆ ' + g)) : [el('p', 'Add goals from your profile.')]));
-  homes.forEach(h => h()); translate();
-}
-const render = renderAll; renderAll = () => { render(); paint(); };
-setTargets(); renderAll();
-})();
-</script>
-<script>(() => {
   const box = document.createElement('div');
   box.style.cssText = 'position:fixed;inset:0;z-index:999;background:#030711;display:flex;align-items:center;justify-content:center;padding:20px';
-  box.innerHTML = '<form style="width:100%;max-width:320px;display:grid;gap:10px"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iMTAyNCIgaGVpZ2h0PSIxMDI0IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkFyaXplbCBsb2dvIj4KICA8dGl0bGU+QXJpemVsPC90aXRsZT4KICA8ZGVzYz5IaWdoLXF1YWxpdHkgc2NhbGFibGUgdmVjdG9yIGxvZ28gZm9yIEFyaXplbDogYW4gYXNjZW5kaW5nIGdlb21ldHJpYyBBIG1hcmsgZW5jbG9zaW5nIGEgbWluaW1hbGlzdCBjcmVzY2VudCBhbmQgZm91ci1wb2ludCBndWlkaW5nIHN0YXIgb24gYSB0cmFuc3BhcmVudCBiYWNrZ3JvdW5kLjwvZGVzYz4KICA8ZyBmaWxsPSIjMDBCOEZGIj4KICAgIDwhLS0gTGVmdCBzdHlsaXplZCBBIHdpbmcgd2l0aCBzdGVwcGVkIGlud2FyZCBmb290IC0tPgogICAgPHBhdGggZD0iTTI1NiA2NCBMMjU2IDE0NCBMMTI2IDM5NCBMMTYyIDM5NCBMMTkwIDM0MiBDMjAyIDM1NiAyMjAgMzY4IDI0MiAzNzQgTDI0MiAzOTQgTDIwMCAzOTQgTDE3OCA0MzQgTDYyIDQzNCBaIi8+CiAgICA8IS0tIFJpZ2h0IHN0eWxpemVkIEEgd2luZyAoZXhhY3QgbWlycm9yKSAtLT4KICAgIDxwYXRoIGQ9Ik0yNTYgNjQgTDI1NiAxNDQgTDM4NiAzOTQgTDM1MCAzOTQgTDMyMiAzNDIgQzMxMCAzNTYgMjkyIDM2OCAyNzAgMzc0IEwyNzAgMzk0IEwzMTIgMzk0IEwzMzQgNDM0IEw0NTAgNDM0IFoiLz4KICAgIDwhLS0gSW5uZXIgbWluaW1hbGlzdCBjcmVzY2VudCAtLT4KICAgIDxwYXRoIGQ9Ik0yMDQgMjUyIEE2NCA2NCAwIDEgMCAzMDggMjUyIEE1MyA1MyAwIDEgMSAyMDQgMjUyIFoiLz4KICAgIDwhLS0gRm91ci1wb2ludCBndWlkaW5nIHN0YXIgLS0+CiAgICA8cGF0aCBkPSJNMjU2IDIxOCBRMjYyIDI0NiAyODggMjUyIFEyNjIgMjU4IDI1NiAyODYgUTI1MCAyNTggMjI0IDI1MiBRMjUwIDI0NiAyNTYgMjE4IFoiLz4KICA8L2c+Cjwvc3ZnPg==" alt="" width="72" height="72" style="margin:auto"><h2 class="font-display" style="font-size:24px;text-align:center">Arizel sign in</h2><input name="n" placeholder="Name" autocomplete="username" autocapitalize="none" minlength="3" maxlength="32" pattern="[A-Za-z0-9_.\-]+" required><input name="p" type="password" placeholder="Password (10+ characters)" autocomplete="current-password" minlength="10" maxlength="128" required><input name="i" placeholder="Invite code (new account only)" autocomplete="off"><button value="login" class="sys-btn-primary" style="padding:10px;border-radius:8px">Sign in</button><button value="register" style="padding:10px">Create account</button><a href="/auth/google" style="display:block;text-align:center;margin-top:12px;padding:10px;border-radius:6px;background:#fff;color:#000;text-decoration:none;font-weight:600;font-size:14px;">Continue with Google</a><p role="alert"></p></form>';
+  box.innerHTML = '<form style="width:100%;max-width:320px;display:grid;gap:10px"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iMTAyNCIgaGVpZ2h0PSIxMDI0IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkFyaXplbCBsb2dvIj4KICA8dGl0bGU+QXJpemVsPC90aXRsZT4KICA8ZGVzYz5IaWdoLXF1YWxpdHkgc2NhbGFibGUgdmVjdG9yIGxvZ28gZm9yIEFyaXplbDogYW4gYXNjZW5kaW5nIGdlb21ldHJpYyBBIG1hcmsgZW5jbG9zaW5nIGEgbWluaW1hbGlzdCBjcmVzY2VudCBhbmQgZm91ci1wb2ludCBndWlkaW5nIHN0YXIgb24gYSB0cmFuc3BhcmVudCBiYWNrZ3JvdW5kLjwvZGVzYz4KICA8ZyBmaWxsPSIjMDBCOEZGIj4KICAgIDwhLS0gTGVmdCBzdHlsaXplZCBBIHdpbmcgd2l0aCBzdGVwcGVkIGlud2FyZCBmb290IC0tPgogICAgPHBhdGggZD0iTTI1NiA2NCBMMjU2IDE0NCBMMTI2IDM5NCBMMTYyIDM5NCBMMTkwIDM0MiBDMjAyIDM1NiAyMjAgMzY4IDI0MiAzNzQgTDI0MiAzOTQgTDIwMCAzOTQgTDE3OCA0MzQgTDYyIDQzNCBaIi8+CiAgICA8IS0tIFJpZ2h0IHN0eWxpemVkIEEgd2luZyAoZXhhY3QgbWlycm9yKSAtLT4KICAgIDxwYXRoIGQ9Ik0yNTYgNjQgTDI1NiAxNDQgTDM4NiAzOTQgTDM1MCAzOTQgTDMyMiAzNDIgQzMxMCAzNTYgMjkyIDM2OCAyNzAgMzc0IEwyNzAgMzk0IEwzMTIgMzk0IEwzMzQgNDM0IEw0NTAgNDM0IFoiLz4KICAgIDwhLS0gSW5uZXIgbWluaW1hbGlzdCBjcmVzY2VudCAtLT4KICAgIDxwYXRoIGQ9Ik0yMDQgMjUyIEE2NCA2NCAwIDEgMCAzMDggMjUyIEE1MyA1MyAwIDEgMSAyMDQgMjUyIFoiLz4KICAgIDwhLS0gRm91ci1wb2ludCBndWlkaW5nIHN0YXIgLS0+CiAgICA8cGF0aCBkPSJNMjU2IDIxOCBRMjYyIDI0NiAyODggMjUyIFEyNjIgMjU4IDI1NiAyODYgUTI1MCAyNTggMjI0IDI1MiBRMjUwIDI0NiAyNTYgMjE4IFoiLz4KICA8L2c+Cjwvc3ZnPg==" alt="" width="72" height="72" style="margin:auto"><h2 class="font-display" style="font-size:24px;text-align:center">Arizel sign in</h2><input name="n" placeholder="Name" autocomplete="username" autocapitalize="none" minlength="3" maxlength="32" pattern="[A-Za-z0-9_.\-]+" required><input name="p" type="password" placeholder="Password (10+ characters)" autocomplete="current-password" minlength="10" maxlength="128" required><input name="i" placeholder="Invite code (new account only)" autocomplete="off"><button value="login" class="sys-btn-primary" style="padding:10px;border-radius:8px">Sign in</button><button value="register" style="padding:10px">Create account</button><p role="alert"></p></form>';
   box.querySelectorAll('input').forEach(i => i.style.cssText = 'background:#000;border:1px solid #255477;border-radius:8px;padding:10px');
   const form = box.firstChild, msg = box.querySelector('p');
   const ls = localStorage, local = saveState;
@@ -2046,5 +1884,122 @@ setTargets(); renderAll();
   pull().catch(e => { if (e.status === 401) lock(); else showToast('Offline: changes stay on this device'); });
 })();
 </script>
-</body>
+<script id="system-ui-script">(() => {
+  const make = (tag, text, cls) => {
+    const e = document.createElement(tag);
+    if (text != null) e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+  };
+  const button = (text, action, cls) => {
+    const b = make('button', text, cls); b.type = 'button'; b.onclick = action; return b;
+  };
+  const prefs = () => state.systemUi ||= { name: '', avatar: '⚔️', theme: 'blue', goals: [] };
+  const title = document.querySelector('header.sys-panel h1');
+  const defaultTitle = title.textContent.trim();
+  const persist = () => { saveState(); paint(); };
+  const dialog = make('dialog', null, 'system-ui');
+  dialog.id = 'system-settings-window';
+  const notice = make('dialog', null, 'system-ui');
+  notice.id = 'system-task-window';
+  const trigger = button('', () => { draw('Profile'); dialog.showModal(); });
+  trigger.id = 'system-profile-trigger';
+  trigger.setAttribute('aria-label', 'Profile and customization');
+  trigger.title = 'Profile and customization';
+  const heading = (title, close) => {
+    const h = make('div', null, 'sys-heading'), t = make('div');
+    t.append(make('span', 'SYSTEM WINDOW', 'sys-kicker'), make('h3', title));
+    const x = button('×', close, 'sys-close'); x.setAttribute('aria-label', 'Close window');
+    h.append(t, x); return h;
+  };
+  const field = (name, control) => {
+    const l = make('label', name); l.append(control); return l;
+  };
+  const select = (values, current, change) => {
+    const s = make('select');
+    values.forEach(([v, label]) => { const o = make('option', label); o.value = v; s.append(o); });
+    s.value = current; s.onchange = () => { change(s.value); persist(); }; return s;
+  };
+  const input = (value, placeholder, max) => {
+    const i = make('input'); i.value = value; i.placeholder = placeholder; i.maxLength = max; return i;
+  };
+  function paint() {
+    const p = prefs();
+    trigger.replaceChildren();
+    if (p.photo) { const img = make('img'); img.src = p.photo; img.alt = ''; trigger.append(img); }
+    else trigger.textContent = p.avatar || '⚔️';
+    document.documentElement.dataset.systemTheme = p.theme || 'blue';
+    title.textContent = p.name || defaultTitle;
+  }
+  function taskPopup(title) {
+    if (notice.open) notice.close();
+    const close = () => notice.close();
+    notice.replaceChildren(heading('New task', close), make('p', title, 'sys-message'), button('Acknowledge', close));
+    notice.showModal();
+  }
+  function draw(tab) {
+    const p = prefs();
+    const tabs = make('div', null, 'sys-tabs');
+    ['Profile', 'Customization', 'Goals'].forEach(name => {
+      const b = button(name, () => draw(name)); b.setAttribute('aria-selected', String(name === tab)); tabs.append(b);
+    });
+    const body = make('div');
+    if (tab === 'Profile') {
+      const name = input(p.name || '', 'Player name', 32);
+      name.onchange = () => { p.name = name.value.trim(); persist(); };
+      body.append(field('Player name', name), field('Avatar', select(
+        ['⚔️','🛡️','🐺','🔥','🌙','👤'].map(x => [x,x]), p.avatar, v => { p.avatar = v; delete p.photo; }
+      )));
+      const photo = make('input'); photo.type = 'file'; photo.accept = 'image/*';
+      const status = make('small');
+      photo.onchange = async () => {
+        const f = photo.files[0]; if (!f) return;
+        if (f.size > 8 * 1024 * 1024) { status.textContent = 'Choose an image under 8 MB.'; return; }
+        const url = URL.createObjectURL(f);
+        try {
+          const img = new Image(); img.src = url; await img.decode();
+          const c = make('canvas'); c.width = c.height = 160;
+          const n = Math.min(img.naturalWidth, img.naturalHeight);
+          c.getContext('2d').drawImage(img, (img.naturalWidth-n)/2, (img.naturalHeight-n)/2, n, n, 0, 0, 160, 160);
+          p.photo = c.toDataURL('image/webp', .8); persist(); status.textContent = 'Photo saved.';
+        } catch { status.textContent = 'Could not read this image.'; }
+        finally { URL.revokeObjectURL(url); }
+      };
+      body.append(field('Profile photo', photo), status, button('Remove photo', () => { delete p.photo; persist(); photo.value = ''; status.textContent = 'Photo removed.'; }));
+    } else if (tab === 'Customization') {
+      body.append(field('Theme', select([['blue','System blue'],['violet','Violet'],['green','Emerald']], p.theme, v => { p.theme = v; })));
+      body.append(button('Add personalized task', () => {
+        dialog.close();
+        document.querySelector('[data-tab="quests"]').click();
+        const form = document.querySelector('#custom-quest-form');
+        const details = form.closest('details'); if (details) details.open = true;
+        document.querySelector('#custom-quest-title').focus();
+      }));
+    } else {
+      if (!Array.isArray(p.goals)) p.goals = [];
+      const list = make('div');
+      p.goals.forEach((g, i) => {
+        const row = make('div', null, 'sys-item');
+        const edit = input(g, 'Goal', 100);
+        edit.onchange = () => { p.goals[i] = edit.value.trim() || g; persist(); };
+        row.append(edit, button('×', () => { p.goals.splice(i, 1); persist(); draw('Goals'); }));
+        list.append(row);
+      });
+      const goal = input('', 'New goal', 100);
+      body.append(list, field('New goal', goal), button('Add goal', () => {
+        const v = goal.value.trim(); if (!v) return;
+        p.goals.push(v); persist(); draw('Goals');
+      }));
+    }
+    dialog.replaceChildren(heading('Player settings', () => dialog.close()), tabs, body);
+  }
+  document.querySelector('header.sys-panel').append(trigger);
+  document.body.append(dialog, notice);
+  document.addEventListener('system-task-created', e => {
+    if (dialog.open) dialog.close();
+    taskPopup(e.detail);
+  });
+  paint();
+})();
+</script></body>
 </html>

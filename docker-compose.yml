@@ -5,9 +5,6 @@ services:
     environment:
       APP_ORIGIN: https://${DOMAIN:?set DOMAIN in .env}
       INVITE_CODE: ${INVITE_CODE:?set INVITE_CODE in .env}
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
-      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
-      ALLOWED_EMAILS: ${ALLOWED_EMAILS:-}
     volumes: [data:/data]
   caddy:
     image: caddy:2-alpine

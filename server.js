@@ -83,7 +83,6 @@ async function handle(req, res) {
   if (m === 'GET' && url === '/auth/google') {
     if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) throw fail(500, 'Google sign-in is not configured');
     const state = crypto.randomBytes(16).toString('hex');
-    if (oauthStates.size > 1000) throw fail(429, 'Try later');
     oauthStates.set(state, Date.now() + 10 * 60e3);
     const params = new URLSearchParams({
       client_id: GOOGLE_CLIENT_ID,
@@ -93,14 +92,14 @@ async function handle(req, res) {
       state,
       prompt: 'select_account'
     });
-    res.writeHead(302, { 'Set-Cookie': `gs=${state}; HttpOnly; SameSite=Lax; Path=/auth; Max-Age=600${PROD ? '; Secure' : ''}`, Location: `https://accounts.google.com/o/oauth2/v2/auth?${params}` });
+    res.writeHead(302, { Location: `https://accounts.google.com/o/oauth2/v2/auth?${params}` });
     return res.end();
   }
 
   if (m === 'GET' && url === '/auth/google/callback') {
     const code = parsed.searchParams.get('code');
     const state = parsed.searchParams.get('state');
-    if (!code || !state || !(oauthStates.get(state) > Date.now()) || !String(req.headers.cookie || '').split('; ').includes(`gs=${state}`)) throw fail(400, 'Invalid or expired Google sign-in');
+    if (!code || !state || !oauthStates.has(state)) throw fail(400, 'Invalid or expired Google sign-in');
     oauthStates.delete(state);
 
     const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
@@ -123,14 +122,14 @@ async function handle(req, res) {
     if (!infoRes.ok) throw fail(401, 'Could not fetch Google profile');
     const info = await infoRes.json();
     const email = String(info.email || '').toLowerCase();
-    if (!email || info.verified_email !== true || !info.id) throw fail(403, 'A verified Google email is required');
-    // Keyed on Google's permanent ID. ':' is not allowed in password sign-up, so nobody can claim this name first.
-    const name = `g:${info.id}`;
+    if (!email) throw fail(400, 'Google account has no email');
+
+    const name = email.replace(/[^a-z0-9_.-]/g, '_').slice(0, 32);
     let u = db.prepare('SELECT id FROM users WHERE name=?').get(name);
     if (!u) {
-      const allowed = String(process.env.ALLOWED_EMAILS || '').toLowerCase().split(',').map(x => x.trim());
-      if (!allowed.includes(email)) throw fail(403, 'This email has not been invited');
-      const r = db.prepare('INSERT INTO users(name,salt,hash) VALUES(?,?,?)').run(name, crypto.randomBytes(16), crypto.randomBytes(64));
+      const salt = crypto.randomBytes(16);
+      const hash = await scrypt(crypto.randomBytes(32).toString('hex'), salt, 64);
+      const r = db.prepare('INSERT INTO users(name,salt,hash) VALUES(?,?,?)').run(name, salt, hash);
       u = { id: r.lastInsertRowid };
     }
     return redirectWithSession(res, u.id);
