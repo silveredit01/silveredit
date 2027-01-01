@@ -128,8 +128,6 @@ async function handle(req, res) {
     const name = `g:${info.id}`;
     let u = db.prepare('SELECT id FROM users WHERE name=?').get(name);
     if (!u) {
-      const allowed = String(process.env.ALLOWED_EMAILS || '').toLowerCase().split(',').map(x => x.trim());
-      if (!allowed.includes(email)) throw fail(403, 'This email has not been invited');
       const r = db.prepare('INSERT INTO users(name,salt,hash) VALUES(?,?,?)').run(name, crypto.randomBytes(16), crypto.randomBytes(64));
       u = { id: r.lastInsertRowid };
     }
