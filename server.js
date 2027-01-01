@@ -8,6 +8,8 @@ const PORT = +process.env.PORT || 3000, HOST = process.env.HOST || '127.0.0.1';
 const PROD = process.env.NODE_ENV === 'production';
 const ORIGIN = process.env.APP_ORIGIN || `http://localhost:${PORT}`;
 const INVITE = process.env.INVITE_CODE || '';
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '';
+const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET || '';
 if (PROD && (!ORIGIN.startsWith('https://') || INVITE.length < 16)) { console.error('Set APP_ORIGIN=https://... and an INVITE_CODE of 16+ characters'); process.exit(1); }
 
 const db = new DatabaseSync(process.env.DB_PATH || path.join(__dirname, 'monarch.db'));
@@ -24,7 +26,13 @@ const assets = { '/manifest.webmanifest': ['application/manifest+json', Buffer.f
 for (const n of [180, 512]) assets[`/icon-${n}.png`] = ['image/png', fs.readFileSync(path.join(__dirname, `public/icon-${n}.png`))];
 const sha = t => crypto.createHash('sha256').update(t).digest('hex');
 const hits = new Map();
-setInterval(() => { hits.clear(); db.prepare('DELETE FROM sessions WHERE expires < ?').run(Date.now()); }, 15 * 60e3).unref();
+const oauthStates = new Map();
+setInterval(() => {
+  hits.clear();
+  const now = Date.now();
+  db.prepare('DELETE FROM sessions WHERE expires < ?').run(now);
+  for (const [k, exp] of oauthStates) if (exp < now) oauthStates.delete(k);
+}, 15 * 60e3).unref();
 const limited = (key, max) => { const n = (hits.get(key) || 0) + 1; hits.set(key, n); return n > max; };
 
 function send(res, code, body, headers = {}) {
@@ -45,7 +53,7 @@ async function readJson(req) {
   if (!v || typeof v !== 'object') throw fail(400, 'Bad JSON');
   return v;
 }
-const cookie = (value, age) => `sid=${value}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${age}${PROD ? '; Secure' : ''}`;
+const cookie = (value, age) => `sid=${value}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${age}${PROD ? '; Secure' : ''}`;
 const token = req => /(?:^|;\s*)sid=([a-f0-9]{64})/.exec(req.headers.cookie || '')?.[1];
 function user(req) {
   const t = token(req);
@@ -56,13 +64,78 @@ function startSession(res, id, name) {
   db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(sha(t), id, Date.now() + 14 * 864e5);
   send(res, 200, { name }, { 'Set-Cookie': cookie(t, 14 * 86400) });
 }
+function redirectWithSession(res, id) {
+  const t = crypto.randomBytes(32).toString('hex');
+  db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(sha(t), id, Date.now() + 14 * 864e5);
+  res.writeHead(302, { Location: '/', 'Set-Cookie': cookie(t, 14 * 86400), 'Cache-Control': 'no-store' });
+  res.end();
+}
 
 async function handle(req, res) {
-  const url = req.url.split('?')[0], m = req.method;
+  const parsed = new URL(req.url, ORIGIN);
+  const url = parsed.pathname, m = req.method;
   const ip = process.env.TRUST_PROXY === '1' ? String(req.headers['x-forwarded-for'] || '').split(',').pop().trim() : req.socket.remoteAddress;
   if (limited(ip, 900)) throw fail(429, 'Slow down');
   if (m === 'GET' && (url === '/' || url === '/index.html')) return send(res, 200, page);
   if (m === 'GET' && Object.hasOwn(assets, url)) return send(res, 200, assets[url][1], { 'Content-Type': assets[url][0] });
+
+  // --- Google OAuth ---
+  if (m === 'GET' && url === '/auth/google') {
+    if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) throw fail(500, 'Google sign-in is not configured');
+    const state = crypto.randomBytes(16).toString('hex');
+    oauthStates.set(state, Date.now() + 10 * 60e3);
+    const params = new URLSearchParams({
+      client_id: GOOGLE_CLIENT_ID,
+      redirect_uri: `${ORIGIN}/auth/google/callback`,
+      response_type: 'code',
+      scope: 'openid email profile',
+      state,
+      prompt: 'select_account'
+    });
+    res.writeHead(302, { Location: `https://accounts.google.com/o/oauth2/v2/auth?${params}` });
+    return res.end();
+  }
+
+  if (m === 'GET' && url === '/auth/google/callback') {
+    const code = parsed.searchParams.get('code');
+    const state = parsed.searchParams.get('state');
+    if (!code || !state || !oauthStates.has(state)) throw fail(400, 'Invalid or expired Google sign-in');
+    oauthStates.delete(state);
+
+    const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        code,
+        client_id: GOOGLE_CLIENT_ID,
+        client_secret: GOOGLE_CLIENT_SECRET,
+        redirect_uri: `${ORIGIN}/auth/google/callback`,
+        grant_type: 'authorization_code'
+      })
+    });
+    if (!tokenRes.ok) throw fail(401, 'Google token exchange failed');
+    const tokens = await tokenRes.json();
+
+    const infoRes = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
+      headers: { Authorization: `Bearer ${tokens.access_token}` }
+    });
+    if (!infoRes.ok) throw fail(401, 'Could not fetch Google profile');
+    const info = await infoRes.json();
+    const email = String(info.email || '').toLowerCase();
+    if (!email) throw fail(400, 'Google account has no email');
+
+    const name = email.replace(/[^a-z0-9_.-]/g, '_').slice(0, 32);
+    let u = db.prepare('SELECT id FROM users WHERE name=?').get(name);
+    if (!u) {
+      const salt = crypto.randomBytes(16);
+      const hash = await scrypt(crypto.randomBytes(32).toString('hex'), salt, 64);
+      const r = db.prepare('INSERT INTO users(name,salt,hash) VALUES(?,?,?)').run(name, salt, hash);
+      u = { id: r.lastInsertRowid };
+    }
+    return redirectWithSession(res, u.id);
+  }
+  // --- End Google OAuth ---
+
   if (m !== 'GET' && req.headers.origin !== ORIGIN) throw fail(403, 'Bad origin');
 
   if (m === 'POST' && (url === '/api/register' || url === '/api/login')) {
